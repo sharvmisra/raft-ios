@@ -33,3 +33,11 @@ The existing two rigs and portrait families supply the art for the species’ fi
 The server can keep awarding numbered stages after Elder. For those portraits the row shows the actual stage numbers and the subtitle omits the denominator, avoiding “Stage 6 of 5” while preserving the server’s stage.
 
 The final iPhone 16e build and eleven tests passed. The stage action test waits until the reveal has actually enabled the controls, opens Album, and verifies Paddler appears first. Screenshots show the underwater transition, final compare row, and matching Album portrait.
+
+## Step 5 · Rive placeholder poses
+
+Both runtime rigs were regenerated from the editable vector source and the public Rive schema. Catch, Crouch and Emerge are **placeholder poses for a character animator**. Each paw now has its own pivot. Catch closes around the existing Meal at artboard (198, 224); Eat begins with Meal visible and cracks on frames 10, 30 and 50. Crouch includes the look up before the head and body lower. Emerge holds its spread silhouette for five frames at 30 fps. Two numeric blend layers drive continuous gaze and the tail paddle.
+
+The neutral drawing and both stage silhouettes retain their original geometry. A canvas runtime comparison of the previous and regenerated files found identical neutral alpha bounds for both stages. The still portraits retain their existing exports. Both files loaded offline in the canvas runtime and reported transitions through Catch, Eat, Crouch, Dive and Emerge; the iOS runtime test independently checks all eighteen input names and types.
+
+The iPhone 16e build and twelve tests passed. The simulator screenshots capture the caught Meal in the paws during an offline check-in and the stage transition with the regenerated rigs.
