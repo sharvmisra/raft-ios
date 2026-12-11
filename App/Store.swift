@@ -39,8 +39,122 @@ final class Store {
   let api = API()
   private let stream = PairStream()
   private let reachability = NWPathMonitor()
-  var lastCapture: UIImage?
-  var captureSerial = 0
+  let ledger = CelebrationLedger()
+  var activeCapture: CaptureMoment?
+  private var queuedCapture: CaptureMoment?
+  private var nextCapture: Task<Void, Never>?
+  var creditSerial = 0
+  var feedBounce = 0
+  var extraSavedUntil: Date?
+  var stageMoment: CelebrationLedger.Stage?
+  var stageFinalRequested = false
+  var albumArrival: String?
+  #if DEBUG && targetEnvironment(simulator)
+    private var previewPair: String?
+    func previewStage() {
+      guard let pair else { return }
+      let key = "preview:" + pair.id
+      let to = pair.stage + 1
+      previewPair = pair.id
+      ledger.resetPreview(key + "#" + String(to))
+      ledger.registerStage(pair: key, from: to - 1, to: to)
+      tab = .cove
+      presentStage()
+    }
+  #endif
+  var currentPortrait: CelebrationLedger.Stage? {
+    guard let pair else { return nil }
+    #if DEBUG && targetEnvironment(simulator)
+      if previewPair == pair.id { return ledger.latestStage("preview:" + pair.id) }
+    #endif
+    return ledger.latestStage(pair.id)
+  }
+  var coveRigStage: Int? {
+    if let stage = currentPortrait {
+      if stage.seen == nil { return stage.from }
+      #if DEBUG && targetEnvironment(simulator)
+        if stage.pair.hasPrefix("preview:") { return stage.to }
+      #endif
+    }
+    return pair?.stage
+  }
+  func presentStage() {
+    guard activeScene, coveVisible, tab == .cove, sheet == nil, activeCapture == nil,
+      stageMoment == nil, let stage = currentPortrait, !stage.closed
+    else { return }
+    stageFinalRequested = stage.started
+    stageMoment = stage
+    ledger.startStage(stage.id)
+  }
+  func closeStage(album: Bool) {
+    guard let stageMoment else { return }
+    ledger.closeStage(stageMoment.id)
+    self.stageMoment = nil
+    if album {
+      albumArrival = stageMoment.id
+      tab = .album
+    }
+  }
+  var coveVisible = false
+  var holdsCredit: CelebrationLedger.Entry? {
+    guard let user, let pair else { return nil }
+    return ledger.entries.values.filter { entry in
+      entry.user == user && entry.pair == pair.id
+        && (entry.phase == .captured || entry.phase == .fed)
+        && (entry.id == activeCapture?.id || pair.photos.contains(where: { $0.id == entry.id }))
+    }.min(by: { $0.created < $1.created })
+  }
+  var pendingSegment: Bool {
+    ledger.entries.values.contains {
+      $0.user == user && $0.pair == pair?.id && $0.week == pair?.currentWeek?.id && $0.phase == .fed
+    }
+  }
+  var displayedCount: Int {
+    guard let held = holdsCredit, held.week == pair?.currentWeek?.id else {
+      return member?.count ?? 0
+    }
+    return min(member?.count ?? 0, held.countBefore)
+  }
+  var displayedFish: Int { min(pair?.fish ?? 0, holdsCredit?.fishBefore ?? Int.max) }
+  func consumeCredits() {
+    guard activeScene, coveVisible, activeCapture == nil, let pair else { return }
+    for entry in ledger.entries.values
+    where entry.pair == pair.id && entry.user == user && entry.receipt == true {
+      if pair.photos.contains(where: { $0.id == entry.id }) && ledger.credit(entry.id) {
+        creditSerial += 1
+      }
+    }
+  }
+  func endCapture(_ id: String, interrupted: Bool = false) {
+    guard activeCapture?.id == id else { return }
+    ledger.catchFish(id)
+    activeCapture = nil
+    consumeCredits()
+    if queuedCapture == nil { presentStage() }
+    if let next = queuedCapture {
+      nextCapture?.cancel()
+      if interrupted {
+        ledger.catchFish(next.id)
+        queuedCapture = nil
+      } else {
+        nextCapture = Task {
+          do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
+          guard queuedCapture?.id == next.id else { return }
+          queuedCapture = nil
+          activeCapture = CaptureMoment(
+            id: next.id, photo: next.photo, started: Date(), extra: next.extra)
+        }
+      }
+    }
+  }
+  func interruptCaptures() {
+    nextCapture?.cancel()
+    if let activeCapture { endCapture(activeCapture.id, interrupted: true) }
+    if let queuedCapture {
+      ledger.catchFish(queuedCapture.id)
+      self.queuedCapture = nil
+    }
+  }
   private var retryDelay = 3.0
   private var retry: Task<Void, Never>?
   private let cache: ModelContext
@@ -109,6 +223,7 @@ final class Store {
     {
       snapshot = cached
     }
+    ledger.recoverCaptured()
     UploadQueue.shared.completed = { [weak self] key, status, data, error in
       self?.uploadEnded(key, status, data, error)
     }
@@ -152,10 +267,18 @@ final class Store {
   }
   func apply(_ data: Snapshot) {
     let old = pair
+    if let updated = data.pair, let old, old.id == updated.id, old.stage < updated.stage {
+      ledger.registerStage(pair: updated.id, from: old.stage, to: updated.stage)
+    }
+    if old?.id != data.pair?.id {
+      stageMoment = nil
+      albumArrival = nil
+    }
     snapshot = data
     let visible = Set((pair?.photos.map(\.id) ?? []) + archive.map(\.id))
     if let user { PhotoCache.prune(user: user, visible: visible) }
     if let old, old.id != data.pair?.id {
+      interruptCaptures()
       for f in queued() where f.lastPathComponent.contains("_" + old.id + "_") { discard(f) }
     }
     photoURLs = photoURLs.filter { visible.contains($0.key) }
@@ -173,7 +296,7 @@ final class Store {
     if let pair {
       if let old, old.id == pair.id {
         if old.stage < pair.stage {
-          trigger("stageUp")
+          presentStage()
         } else if old.togetherWeeks < pair.togetherWeeks {
           trigger("holdPaws")
         } else if old.members.count < pair.members.count {
@@ -187,6 +310,20 @@ final class Store {
           trigger("partnerArrived")
         }
       }
+      // A background URLSession can finish across process launches without its
+      // in-memory response body. Recover the receipt from the same server row
+      // only after the corresponding upload file has been retired.
+      let unconfirmed = pair.photos.filter { photo in
+        photo.author == user
+          && ledger.entries[photo.id].map { $0.pair == pair.id && $0.receipt == nil } == true
+      }
+      if !unconfirmed.isEmpty {
+        let queuedIDs = Set(queued().compactMap { checkinID($0.lastPathComponent) })
+        for photo in unconfirmed where !queuedIDs.contains(photo.id) {
+          ledger.receive(photo.id, counted: photo.counted)
+        }
+      }
+      consumeCredits()
       writeWidget(pair)
       if activeScene { stream.follow(pair.id, api: api) { [weak self] in await self?.refresh() } }
     } else {
@@ -290,9 +427,13 @@ final class Store {
     activeScene = active
     heartbeat?.cancel()
     if !active {
+      if stageMoment != nil { stageFinalRequested = true }
+      interruptCaptures()
       stream.stop()
       return
     }
+    presentStage()
+    consumeCredits()
     opened = Date()
     heartbeat = Task {
       while !Task.isCancelled {
@@ -436,6 +577,8 @@ final class Store {
     UploadQueue.shared.cancel()
     clearWidget()
     if let user { PhotoCache.prune(user: user, visible: []) }
+    interruptCaptures()
+    if let user { ledger.forget(user: user) }
     for file in queued() { try? FileManager.default.removeItem(at: file) }
     try? cache.delete(model: CacheRecord.self)
     try? cache.save()
@@ -455,13 +598,21 @@ final class Store {
         $0.lastPathComponent.hasPrefix(user + "_") && $0.pathExtension == "json"
       }
   }
+  func checkinID(_ key: String) -> String? {
+    guard let user, let pair, key.hasPrefix(user + "_" + pair.id + "_"), key.hasSuffix(".json")
+    else { return nil }
+    let id = String(key.dropFirst(user.count + pair.id.count + 2).dropLast(5))
+    return UUID(uuidString: id) == nil ? nil : id
+  }
   func discard(_ file: URL) {
+    if let id = checkinID(file.lastPathComponent) { ledger.forget(id) }
     UploadQueue.shared.cancel(key: file.lastPathComponent)
     try? FileManager.default.removeItem(at: file)
     countPending()
   }
   func countPending() { pending = queued().count }
-  func submit(jpeg: Data, caption: String, date: Date, catchup: Bool) throws {
+  func submit(jpeg: Data, caption: String, date: Date, catchup: Bool, shutter: Date = Date()) throws
+  {
     guard let user, let p = pair, p.paid else { throw AppIssue("An active pair plan is required.") }
     let id = UUID().uuidString.lowercased()
     let body: [String: Any] = [
@@ -471,8 +622,25 @@ final class Store {
     let url = UploadQueue.directory.appendingPathComponent(user + "_" + p.id + "_" + id + ".json")
     try JSONSerialization.data(withJSONObject: body).write(
       to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-    lastCapture = UIImage(data: jpeg)?.preparingThumbnail(of: CGSize(width: 220, height: 220))
-    captureSerial += 1
+    let calendar = Calendar.current
+    let day = calendar.dateComponents([.year, .month, .day], from: date)
+    let countedToday = p.photos.contains {
+      $0.author == user && $0.counted && calendar.isDate($0.capturedAt, inSameDayAs: date)
+    }
+    let counted = ledger.capture(
+      id: id, user: user, pair: p.id,
+      day: "\(day.year ?? 0)-\(day.month ?? 0)-\(day.day ?? 0)", week: p.currentWeek?.id,
+      count: member?.count ?? 0, fish: p.fish, countedToday: countedToday)
+    let capture = CaptureMoment(
+      id: id, photo: UIImage(data: jpeg)?.preparingThumbnail(of: CGSize(width: 320, height: 320)),
+      started: max(shutter, Date().addingTimeInterval(-0.12)), extra: !counted)
+    if activeCapture == nil && queuedCapture == nil {
+      activeCapture = capture
+    } else if queuedCapture == nil {
+      queuedCapture = capture
+    } else {
+      ledger.catchFish(id)
+    }
     countPending()
     track("checkin_queued", ["seconds_from_open": Int(Date().timeIntervalSince(opened))])
     sheet = nil
@@ -480,7 +648,7 @@ final class Store {
     trigger("shutter")
     Task { await flush() }
   }
-  func flush() async {
+  func flush(retryFailed: Bool = false) async {
     guard !flushing, signedIn, let pair else { return }
     flushing = true
     defer { flushing = false }
@@ -490,6 +658,8 @@ final class Store {
       for file in queued()
       where file.lastPathComponent.contains("_" + pair.id + "_")
         && !active.contains(file.lastPathComponent)
+        && (retryFailed
+          || checkinID(file.lastPathComponent).flatMap { ledger.entries[$0]?.phase } != .failed)
       {
         let req = try api.request("/functions/v1/submit-checkin", token: s.access_token)
         UploadQueue.shared.submit(req, file: file, key: file.lastPathComponent)
@@ -501,19 +671,25 @@ final class Store {
     if (200..<300).contains(code) {
       retry?.cancel()
       retryDelay = 3.0
-      try? FileManager.default.removeItem(at: UploadQueue.directory.appendingPathComponent(key))
       uploadIssue = nil
       if let s = try? Wire.decode(Snapshot.self, data), s.pair?.id == pair?.id {
-        trigger(s.receipt?.counted == true ? "eat" : "extra")
+        if let receipt = s.receipt, let id = checkinID(key), id == receipt.id {
+          ledger.receive(id, counted: receipt.counted)
+        }
         track(
           "checkin_submitted",
           ["counted": s.receipt?.counted == true, "late": s.receipt?.late == true])
       }
+      try? FileManager.default.removeItem(at: UploadQueue.directory.appendingPathComponent(key))
       Task { await refresh() }
     } else {
       let reply = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
       uploadIssue =
         reply?["error"] as? String ?? error?.localizedDescription ?? "Waiting to upload."
+    }
+    if (400..<500).contains(code) && ![401, 408, 429].contains(code), let id = checkinID(key) {
+      ledger.fail(id)
+      uploadIssue = "Couldn't upload. Tap to retry."
     }
     countPending()
     if pending > 0 && (code == 0 || code == 401 || code == 408 || code == 429 || code >= 500) {

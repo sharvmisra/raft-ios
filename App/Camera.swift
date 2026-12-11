@@ -113,6 +113,8 @@ struct CameraScreen: View {
   @State private var retro = false
   @State private var picker: PhotosPickerItem?
   @State private var past = Date()
+  @Environment(\.accessibilityReduceMotion) var reduced
+  @State private var shutter = Date.distantPast
   @State private var working = false
   @State private var note = ""
   var body: some View {
@@ -128,7 +130,7 @@ struct CameraScreen: View {
       VStack {
         HStack {
           Button {
-            dismiss()
+            store.sheet = nil
           } label: {
             Image(systemName: "xmark").padding(11).background(.black.opacity(0.4), in: Circle())
           }.accessibilityLabel("Close camera")
@@ -149,7 +151,8 @@ struct CameraScreen: View {
           Color.clear.frame(width: 44, height: 1)
           Spacer()
           Button {
-            Tactile.tick()
+            shutter = Date()
+            if !reduced { Tactile.tick() }
             if SettingsKey.local {
               if let data = UIImage(named: "otter-1-happy")?.jpegData(compressionQuality: 0.9) {
                 finish(data, Date(), false)
@@ -170,6 +173,12 @@ struct CameraScreen: View {
           }.accessibilityLabel("Switch camera")
         }.padding(.top, 8)
       }.padding(20).foregroundStyle(.white)
+      if !reduced {
+        TimelineView(.animation) { frame in
+          let t = frame.date.timeIntervalSince(shutter) / 0.12
+          Color.white.opacity(max(0, 0.6 * (1 - abs(2 * t - 1))))
+        }.ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
+      }
     }.onAppear {
       capture.onImage = { d, t in finish(d, t, false) }
       if !SettingsKey.local { capture.start() }
@@ -203,11 +212,15 @@ struct CameraScreen: View {
   }
   func finish(_ data: Data, _ time: Date, _ backfill: Bool) {
     working = true
+    if backfill { shutter = Date() }
     Task {
       do {
         let bytes = try await Task.detached { try Capture.sanitize(data) }.value
+        let remaining = 0.12 - Date().timeIntervalSince(shutter)
+        if remaining > 0 { try await Task.sleep(for: .seconds(remaining)) }
         try store.submit(
-          jpeg: bytes, caption: String(caption.prefix(140)), date: time, catchup: backfill)
+          jpeg: bytes, caption: String(caption.prefix(140)), date: time, catchup: backfill,
+          shutter: shutter)
       } catch { note = error.localizedDescription }
       working = false
     }

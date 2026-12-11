@@ -3,6 +3,8 @@ import UIKit
 import UniformTypeIdentifiers
 import XCTest
 
+import class RiveRuntime.RiveModel
+
 @testable import Raft
 
 final class RaftTests: XCTestCase {
@@ -42,6 +44,25 @@ final class RaftTests: XCTestCase {
     w.paid = false
     w.serverMood = "happy"
     XCTAssertEqual(w.projected(at: Date().addingTimeInterval(72 * 3600)).mood, "waiting")
+  }
+  @MainActor func testBothRigsExposeEveryCoveInput() throws {
+    for stage in 1...2 {
+      let model = try RiveModel(fileName: "otter-" + String(stage), loadCdn: false)
+      try model.setArtboard()
+      try model.setStateMachine("Companion")
+      let machine = try XCTUnwrap(model.stateMachine)
+      for name in [
+        "eat", "tap", "partnerArrived", "holdPaws", "stageUp", "idleBeat", "catch", "crouch",
+        "emerge",
+      ] {
+        XCTAssertNotNil(machine.getTrigger(name), name)
+      }
+      for name in [
+        "aim", "swim", "mode", "hunger", "waitingSide", "coat", "tapVariant", "rock", "idleVariant",
+      ] {
+        XCTAssertNotNil(machine.getNumber(name), name)
+      }
+    }
   }
   func testCharacterAssetsForEveryMVPState() {
     let species = Species.load()

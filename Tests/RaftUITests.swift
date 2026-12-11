@@ -9,6 +9,9 @@ final class RaftUITests: XCTestCase {
     let app = XCUIApplication()
     app.launchArguments = ["-RaftUITestFresh"]
     app.launch()
+    print(
+      "Acceptance appearance: \(UITraitCollection.current.userInterfaceStyle.rawValue), Reduce Motion: \(UIAccessibility.isReduceMotionEnabled)"
+    )
     func press(
       _ title: String, _ timeout: TimeInterval = 10, file: StaticString = #filePath,
       line: UInt = #line
@@ -19,12 +22,14 @@ final class RaftUITests: XCTestCase {
       if button.exists { button.tap() }
     }
     press("Get started")
-    press("Continue")
-    press("Continue")
-    press("Continue")
-    press("Continue")
-    press("Continue")
-    press("Continue")
+    for _ in 0..<6 { press("Continue") }
+    let pet = "Clover"
+    let petField = app.textFields["Pup’s name"]
+    XCTAssertTrue(petField.exists)
+    petField.tap()
+    let existingName = try XCTUnwrap(petField.value as? String)
+    petField.typeText(
+      String(repeating: XCUIKeyboardKey.delete.rawValue, count: existingName.count) + pet + "\n")
     press("Continue")
     press("Continue")
     press("Maybe later")
@@ -43,8 +48,14 @@ final class RaftUITests: XCTestCase {
     press("Create invitation")
     press("Continue to the cove")
     press("Open the cove")
+    XCTAssertTrue(app.staticTexts[pet].waitForExistence(timeout: 5))
     press("Snap a workout")
     press("Take workout photo")
+    let flight = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    flight.name = "Motion feeding from shutter"
+    flight.lifetime = .keepAlways
+    add(flight)
+    XCTAssertTrue(app.staticTexts["You · 1/3"].waitForExistence(timeout: 12))
     press("Feed")
     let posted = app.staticTexts["Fed the pup"].firstMatch
     XCTAssertTrue(posted.waitForExistence(timeout: 35), app.debugDescription)
@@ -53,10 +64,61 @@ final class RaftUITests: XCTestCase {
     shot.name = "Cove with first workout"
     shot.lifetime = .keepAlways
     add(shot)
+    press("Snap a workout")
+    press("Take workout photo")
+    XCTAssertTrue(app.staticTexts["Saved to your feed"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.staticTexts["You · 1/3"].exists)
+    press("Feed")
+    XCTAssertTrue(app.staticTexts["Extra photo"].waitForExistence(timeout: 10))
     press("Album")
-    XCTAssertTrue(app.staticTexts["Pip’s portraits"].exists)
+    XCTAssertTrue(app.staticTexts[pet + "’s portraits"].exists)
     press("Settings")
     XCTAssertTrue(app.staticTexts["Weekly goal"].exists || app.steppers.firstMatch.exists)
+    press("Preview stage-up")
+    Thread.sleep(forTimeInterval: 1.6)
+    let transition = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    transition.name = "Motion stage transition"
+    transition.lifetime = .keepAlways
+    add(transition)
+    let albumButton = app.buttons["See it in the album"]
+    let ready = XCTNSPredicateExpectation(
+      predicate: NSPredicate(format: "exists == true AND hittable == true AND enabled == true"),
+      object: albumButton)
+    XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 9), .completed)
+    XCTAssertTrue(app.staticTexts["Pup → Paddler"].exists)
+    XCTAssertTrue(app.staticTexts[pet + " is a Paddler now"].exists)
+    XCTAssertTrue(app.staticTexts[pet].exists)
+    XCTAssertTrue(app.staticTexts["0 Together Weeks · Stage 2 of 5"].exists)
+    let portrait = XCTAttachment(screenshot: app.screenshot())
+    portrait.name = "Motion stage portrait"
+    portrait.lifetime = .keepAlways
+    add(portrait)
+    press("See it in the album")
+    XCTAssertTrue(app.staticTexts["Paddler"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.staticTexts[pet + "’s portraits"].exists)
+    let album = XCTAttachment(screenshot: app.screenshot())
+    album.name = "Motion album portrait"
+    album.lifetime = .keepAlways
+    add(album)
+    press("Settings")
+    press("Preview stage-up")
+    if !UIAccessibility.isReduceMotionEnabled {
+      // Tap where the primary action will later be. This gesture can only skip.
+      app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.83)).tap()
+    }
+    let back = app.buttons["Back to the cove"]
+    XCTAssertTrue(back.waitForExistence(timeout: 4))
+    press("Back to the cove")
+    XCTAssertTrue(app.staticTexts["New portrait in the album"].waitForExistence(timeout: 5))
+    XCTAssertEqual(app.buttons["Album"].value as? String, "New portrait")
+    press("Album")
+    XCTAssertNotEqual(app.buttons["Album"].value as? String, "New portrait")
+    press("Settings")
+    press("Preview stage-up")
+    XCUIDevice.shared.press(.home)
+    app.activate()
+    XCTAssertTrue(app.staticTexts["Pup → Paddler"].waitForExistence(timeout: 4))
+    press("Back to the cove")
     app.terminate()
     app.launchArguments = []
     app.launch()
@@ -109,6 +171,10 @@ final class RaftUITests: XCTestCase {
     app.buttons["Snap a workout"].tap()
     app.buttons["Take workout photo"].tap()
     XCTAssertTrue(app.buttons["1 waiting to upload"].waitForExistence(timeout: 8))
+    let pending = XCTAttachment(screenshot: app.screenshot())
+    pending.name = "Motion pending credit"
+    pending.lifetime = .keepAlways
+    add(pending)
     app.terminate()
     app.launchArguments = []
     app.launch()
@@ -130,6 +196,48 @@ final class RaftUITests: XCTestCase {
     let state =
       try await call("functions/v1/pair", ["command": "state"], token)["pair"] as! [String: Any]
     XCTAssertEqual(state["fish"] as? Int, 1)
+    let sample = UIGraphicsImageRenderer(size: CGSize(width: 64, height: 64)).image { context in
+      UIColor.systemMint.setFill()
+      context.fill(CGRect(x: 0, y: 0, width: 64, height: 64))
+    }
+    _ = try await call(
+      "functions/v1/submit-checkin",
+      [
+        "id": UUID().uuidString.lowercased(), "pairID": try XCTUnwrap(state["id"] as? String),
+        "jpeg": try XCTUnwrap(sample.jpegData(compressionQuality: 0.85)).base64EncodedString(),
+        "caption": "Morning swim", "zone": "America/New_York", "catchup": false,
+        "capturedAt": ISO8601DateFormatter().string(from: Date()),
+      ], token)
+    app.buttons["Feed"].tap()
+    XCTAssertTrue(app.staticTexts["Morning swim"].waitForExistence(timeout: 15))
+    app.buttons["Cove"].tap()
+    let photo = app.buttons["Dismiss partner photo"]
+    if photo.exists { photo.tap() }
+    let camera = app.buttons["Snap a workout"]
+    let frame = camera.frame
+    func point(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate {
+      app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y))
+    }
+    point(0.50, 0.48).tap()
+    point(0.50, 0.49).press(forDuration: 0.18, thenDragTo: point(0.51, 0.66))
+    XCTAssertFalse(photo.exists)
+    point(0.70, 0.60).press(forDuration: 0.15, thenDragTo: point(0.70, 0.70))
+    XCTAssertFalse(photo.exists)
+    point(0.25, 0.56).press(
+      forDuration: 0.35, thenDragTo: point(0.72, 0.57), withVelocity: .slow,
+      thenHoldForDuration: 0.5)
+    XCTAssertEqual(camera.frame, frame)
+    let guided = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    guided.name = "Motion guided cove"
+    guided.lifetime = .keepAlways
+    add(guided)
+    point(0.30, 0.30).press(forDuration: 0.12, thenDragTo: point(0.30, 0.52))
+    XCTAssertTrue(photo.waitForExistence(timeout: 3))
+    photo.tap()
+    point(0.50, 0.17).press(forDuration: 0.12, thenDragTo: point(0.50, 0.40))
+    XCTAssertTrue(photo.waitForExistence(timeout: 3))
+    photo.tap()
+    app.buttons["Settings"].tap()
     _ = try await call("functions/v1/pair", ["command": "unpair"], token)
     XCTAssertTrue(app.staticTexts["Resting in the sanctuary"].waitForExistence(timeout: 12))
     app.buttons["Keep my private archive"].tap()

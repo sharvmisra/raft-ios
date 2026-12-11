@@ -71,6 +71,8 @@ struct RaftShortcuts: AppShortcutsProvider {
 struct Root: View {
   @Environment(Store.self) var store
   @Environment(\.scenePhase) var phase
+  @Environment(\.accessibilityReduceMotion) var reduced
+  @State private var feedIconScale = 1.0
   @Namespace var motion
   var body: some View {
     @Bindable var store = store
@@ -79,36 +81,44 @@ struct Root: View {
         if store.onboarding {
           Welcome()
         } else {
-          VStack(spacing: 0) {
-            Group {
-              switch store.tab {
-              case .cove: Cove(motion: motion)
-              case .feed: Feed(motion: motion)
-              case .album: Album()
-              case .settings: Preferences()
-              }
-            }.frame(maxWidth: .infinity, maxHeight: .infinity)
-            HStack {
-              ForEach(Destination.allCases, id: \.self) { dest in
-                Button {
-                  withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) { store.tab = dest }
-                  Tactile.tick()
-                } label: {
-                  VStack(spacing: 3) {
-                    Image(systemName: symbol(dest)).font(.system(size: 19, weight: .semibold))
-                    Text(dest.rawValue).font(.caption2.bold())
-                  }.frame(maxWidth: .infinity).padding(.vertical, 8).foregroundStyle(
-                    store.tab == dest ? Color.sea : Color.ink.opacity(0.58))
-                }.accessibilityAddTraits(store.tab == dest ? .isSelected : [])
-              }
-            }.padding(.horizontal, 8).background(Color.sand)
-          }.background(Color.sand)
+          if store.tab == .cove {
+            ZStack(alignment: .bottom) {
+              Cove(motion: motion).ignoresSafeArea()
+              tabBar.opacity(store.stageMoment == nil ? 1 : 0)
+                .animation(.easeInOut(duration: 0.25), value: store.stageMoment?.id)
+                .allowsHitTesting(store.stageMoment == nil).accessibilityHidden(
+                  store.stageMoment != nil)
+            }
+          } else {
+            VStack(spacing: 0) {
+              Group {
+                switch store.tab {
+                case .cove: EmptyView()
+                case .feed: Feed(motion: motion)
+                case .album: Album()
+                case .settings: Preferences()
+                }
+              }.frame(maxWidth: .infinity, maxHeight: .infinity)
+              tabBar
+            }.background(Color.sand)
+          }
         }
+      }
+      .accessibilityHidden(store.sheet == .camera)
+      if store.sheet == .camera {
+        CameraScreen().background(Color.black.ignoresSafeArea())
+          .accessibilityAddTraits(.isModal).transition(.opacity.animation(Motion.fade)).zIndex(1)
       }
       if store.busy {
         ProgressView().padding(16).background(.regularMaterial, in: Capsule()).accessibilityLabel(
           "Working")
       }
+    }
+    .task(id: store.feedBounce) {
+      guard !reduced, store.feedBounce > 0 else { return }
+      withAnimation(Motion.reward) { feedIconScale = 1.14 }
+      do { try await Task.sleep(for: .milliseconds(140)) } catch { return }
+      withAnimation(Motion.reward) { feedIconScale = 1 }
     }
     .onReceive(NotificationCenter.default.publisher(for: QueuedAction.signal)) { _ in
       if let route = QueuedAction.take() {
@@ -128,12 +138,6 @@ struct Root: View {
     } message: {
       Text(store.alert ?? "")
     }
-    .fullScreenCover(
-      isPresented: Binding(
-        get: { store.sheet == .camera },
-        set: { if !$0 && store.sheet == .camera { store.sheet = nil } }
-      )
-    ) { CameraScreen() }
     .sheet(
       item: Binding(
         get: { store.sheet == .camera ? nil : store.sheet },
@@ -198,13 +202,42 @@ struct Root: View {
           Text(
             store.uploadIssue
               ?? "Your photos are saved on this device and will upload when connected.")
-          Button("Retry upload") { Task { await store.flush() } }
+          Button("Retry upload") { Task { await store.flush(retryFailed: true) } }
           ForEach(store.queued(), id: \.self) { file in
             Button("Discard saved upload", role: .destructive) { store.discard(file) }
           }
         }.padding().presentationDetents([.medium])
       }
     }.presentationCornerRadius(32)
+  }
+  var tabBar: some View {
+    HStack {
+      ForEach(Destination.allCases, id: \.self) { dest in
+        Button {
+          withAnimation(reduced ? Motion.fade : Motion.standard) { store.tab = dest }
+          Tactile.tick()
+        } label: {
+          VStack(spacing: 3) {
+            Image(systemName: symbol(dest)).scaleEffect(
+              dest == .feed && !reduced ? feedIconScale : 1
+            ).font(.system(size: 19, weight: .semibold))
+              .overlay(alignment: .topTrailing) {
+                if dest == .album && store.currentPortrait?.seen != nil
+                  && store.currentPortrait?.unread == true
+                {
+                  Circle().fill(Color.coral).frame(width: 7, height: 7).offset(x: 5, y: -2)
+                    .accessibilityHidden(true)
+                }
+              }
+            Text(dest.rawValue).font(.caption2.bold())
+          }.frame(maxWidth: .infinity).padding(.vertical, 8).foregroundStyle(
+            store.tab == dest ? Color.sea : Color.ink.opacity(0.58))
+        }.accessibilityAddTraits(store.tab == dest ? .isSelected : [])
+          .accessibilityValue(
+            dest == .album && store.currentPortrait?.seen != nil
+              && store.currentPortrait?.unread == true ? "New portrait" : "")
+      }
+    }.padding(.horizontal, 8).background(Color.sand)
   }
   func symbol(_ dest: Destination) -> String {
     switch dest {
