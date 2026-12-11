@@ -7,7 +7,11 @@ struct Cove: View {
   var motion: Namespace.ID
   @State private var physics = OtterPhysics()
   @State private var floating: Workout?
-  @State private var flightDate: Date?
+  @State private var dip = 0.0
+  @State private var aim: Double?
+  @State private var captureMood: String?
+  @State private var hunger: Double?
+  @State private var catchMarks: [WaterMark] = []
   @State private var tide: String?
   @State private var showingStage = false
   @State private var pull = 0.0
@@ -31,7 +35,8 @@ struct Cove: View {
           TimelineView(.animation(paused: phase != .active || reduce)) { clock in
             OtterInWater(
               physics: physics, pair: p, species: store.species, user: store.user,
-              serial: localSerial, event: localEvent
+              serial: localSerial, event: localEvent, dip: dip, moodOverride: captureMood,
+              hungerOverride: hunger, aimOverride: aim
             )
             .onChange(of: clock.date) { _, date in
               if !reduce && phase == .active { physics.tick(date) }
@@ -58,7 +63,10 @@ struct Cove: View {
               y: floating != nil ? s.height * 0.41 : s.height * 0.29 + (reduce ? 0 : pull))
           }
           hud(p, s)
-          if let start = flightDate { FeedingFlight(start: start, photo: store.lastCapture) }
+          if let capture = store.activeCapture {
+            FeedingFlight(capture: capture) { physics.transform(anchor: OtterAnchor.paws) }
+          }
+          WakeField(marks: catchMarks, time: physics.elapsed)
           if let tide {
             TideMoment(kind: tide).id(store.eventSerial).frame(width: s.width * 0.85, height: 110)
               .position(physics.contact)
@@ -78,17 +86,34 @@ struct Cove: View {
           .onChange(of: phase == .active && !reduce, initial: true) { _, active in
             physics.running(active)
           }
+          .onAppear {
+            store.coveVisible = true
+            store.consumeCredits()
+          }
+          .onChange(of: reduce) { _, enabled in
+            if enabled {
+              store.interruptCaptures()
+              clearCapture()
+            }
+          }
           .onDisappear {
+            store.coveVisible = false
+            store.interruptCaptures()
             holdTask?.cancel()
             physics.running(false)
           }
           .onChange(of: store.eventSerial) { _, _ in react(p) }
-          .task(id: store.captureSerial) {
-            if store.captureSerial > 0 {
-              flightDate = Date()
-              try? await Task.sleep(for: .seconds(1))
-              if !Task.isCancelled { flightDate = nil }
+          .task(id: store.activeCapture?.id) {
+            clearCapture()
+            if let capture = store.activeCapture { await play(capture) }
+          }
+          .onChange(of: store.creditSerial) { _, _ in if !reduce { Tactile.success() } }
+          .task(id: store.feedBounce) {
+            guard let until = store.extraSavedUntil else { return }
+            do { try await Task.sleep(for: .seconds(max(0, until.timeIntervalSinceNow))) } catch {
+              return
             }
+            store.extraSavedUntil = nil
           }
       }
     }
@@ -101,10 +126,14 @@ struct Cove: View {
         Spacer()
         HStack(spacing: 4) {
           Mark(kind: .fish)
-          Text(String(p.fish))
+          Text(String(store.displayedFish)).contentTransition(reduce ? .opacity : .numericText())
+            .animation(
+              reduce ? .easeInOut(duration: 0.2) : Motion.standard.delay(0.1),
+              value: store.displayedFish)
         }
         .font(.subheadline.bold()).padding(.horizontal, 12).padding(.vertical, 8)
-        .background(Color.sand, in: Capsule()).accessibilityLabel("\(p.fish) lifetime fish")
+        .background(Color.sand, in: Capsule()).accessibilityLabel(
+          "\(store.displayedFish) lifetime fish")
       }.frame(width: s.width * 0.88).position(x: s.width / 2, y: s.height * Layout.headerY + 12)
       HStack {
         ring(store.member, label: "You", p)
@@ -151,12 +180,16 @@ struct Cove: View {
           ? Color.coral.opacity(0.85) : Color.sand.opacity(0.92), in: Capsule()
       )
       .position(x: s.width / 2, y: s.height * Layout.sublineY)
-      if store.pending > 0 {
+      if store.pending > 0 && store.activeCapture == nil {
         Button {
           store.sheet = .pending
         } label: {
-          Label("\(store.pending) waiting to upload", systemImage: "icloud.and.arrow.up")
-            .font(.caption.bold()).foregroundStyle(Color.foam)
+          Label(
+            store.uploadIssue == "Couldn't upload. Tap to retry."
+              ? store.uploadIssue! : "\(store.pending) waiting to upload",
+            systemImage: "icloud.and.arrow.up"
+          )
+          .font(.caption.bold()).foregroundStyle(Color.foam)
         }.position(x: s.width / 2, y: s.height * Layout.pendingY)
       } else if let info = store.status {
         Text(info).font(.caption).foregroundStyle(Color.foam).position(
@@ -168,6 +201,7 @@ struct Cove: View {
     }.foregroundStyle(Color.ink)
   }
   func subline(_ p: Pair) -> String {
+    if let until = store.extraSavedUntil, until > Date() { return "Saved to your feed" }
     if p.state.mood == "paused" { return "Resting this week · streak frozen" }
     if let waiting = p.member(p.waitingFor) {
       return waiting.id == store.user
@@ -188,11 +222,14 @@ struct Cove: View {
     return store.species.stage(p.stage) + " · " + (words[mood] ?? p.message(for: store.user))
   }
   func ring(_ m: Member?, label: String, _ p: Pair) -> some View {
-    VStack(spacing: 4) {
+    let count = m?.id == store.user ? store.displayedCount : m?.count ?? 0
+    return VStack(spacing: 4) {
       Ring(
-        value: m?.count ?? 0, goal: m?.goal ?? 3, partner: m?.id != store.user,
-        initials: m.map { String($0.name.prefix(1)).uppercased() }
+        value: count, goal: m?.goal ?? 3, partner: m?.id != store.user,
+        initials: m.map { String($0.name.prefix(1)).uppercased() },
+        pending: m?.id == store.user && store.pendingSegment
       )
+      .animation(reduce ? nil : Motion.reward, value: count)
       .background {
         if let m, m.id == p.waitingFor {
           TimelineView(.animation(minimumInterval: 1 / 24, paused: reduce || phase != .active)) {
@@ -205,15 +242,17 @@ struct Cove: View {
           }
         }
       }.matchedGeometryEffect(id: m?.id ?? label, in: motion)
-      Text(label + " · " + String(m?.count ?? 0) + "/" + String(m?.goal ?? 3))
-        .font(.caption.bold()).lineLimit(1)
+      Text(label + " · " + String(count) + "/" + String(m?.goal ?? 3))
+        .font(.caption.bold()).lineLimit(1).contentTransition(reduce ? .opacity : .numericText())
+        .animation(reduce ? .easeInOut(duration: 0.2) : Motion.reward, value: count)
     }.opacity(p.state.mood == "paused" ? 0.4 : 1)
   }
 
   func gesture(_ s: CGSize, _ p: Pair) -> some Gesture {
     DragGesture(minimumDistance: 0, coordinateSpace: .named("cove"))
       .onChanged { drag in
-        guard !showingStage, flightDate == nil, drag.startLocation.y < Layout.nameY * s.height - 24
+        guard !showingStage, store.activeCapture == nil,
+          drag.startLocation.y < Layout.nameY * s.height - 24
         else { return }
         if touchStart == nil {
           touchStart = Date()
@@ -229,7 +268,7 @@ struct Cove: View {
               x: max(0.22, min(0.74, drag.location.x / s.width)), y: drag.location.y / s.height)
             holdTask = Task {
               do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
-              if touchStart != nil && !guided && !showingStage && flightDate == nil {
+              if touchStart != nil && !guided && !showingStage && store.activeCapture == nil {
                 guided = true
                 physics.guide = target
               }
@@ -255,7 +294,7 @@ struct Cove: View {
           physics.guide = nil
           pull = 0
         }
-        guard let start = touchStart, !showingStage, flightDate == nil else { return }
+        guard let start = touchStart, !showingStage, store.activeCapture == nil else { return }
         if skyTouch {
           if drag.translation.height >= 60
             && drag.translation.height > 2 * abs(drag.translation.width)
@@ -272,6 +311,67 @@ struct Cove: View {
           Tactile.tick()
         }
       }
+  }
+  func clearCapture() {
+    dip = 0
+    aim = nil
+    captureMood = nil
+    hunger = nil
+    catchMarks = []
+  }
+  func play(_ capture: CaptureMoment) async {
+    func until(_ t: Double) async throws {
+      let remaining = capture.started.addingTimeInterval(t).timeIntervalSinceNow
+      if remaining > 0 { try await Task.sleep(for: .seconds(remaining)) }
+      try Task.checkCancellation()
+    }
+    do {
+      physics.centerForMoment()
+      if reduce {
+        if !capture.extra {
+          withAnimation(.easeInOut(duration: 0.2)) {
+            captureMood = "happy"
+            hunger = 100
+          }
+          store.ledger.catchFish(capture.id)
+          Tactile.success()
+        }
+        try await until(0.4)
+      } else {
+        try await until(0.45)
+        aim = min(1, max(-1, (0.5 - physics.p.x) * 5))
+        try await until(0.60)
+        fire("partnerArrived")
+        if capture.extra {
+          try await until(1.17)
+          fire("holdPaws")
+        } else {
+          try await until(1.26)
+          fire("catch")
+          try await until(1.56)
+          store.ledger.catchFish(capture.id)
+          Tactile.catchImpact()
+          catchMarks = [
+            WaterMark(
+              origin: physics.p, born: physics.elapsed, heading: 0, width: 0.1...0.3, life: 0.9),
+            WaterMark(
+              origin: physics.p, born: physics.elapsed, heading: 0, life: 0.9, drops: 4, apex: 0.03),
+          ]
+          withAnimation(.easeOut(duration: 0.04)) { dip = 4 }
+          try await until(1.60)
+          withAnimation(Motion.squash) { dip = 0 }
+          fire("eat")
+          await Tactile.eatTicks()
+          try await until(3.60)
+          hunger = 100
+        }
+      }
+      if capture.extra {
+        store.extraSavedUntil = Date().addingTimeInterval(3)
+        store.feedBounce += 1
+      }
+      store.endCapture(capture.id)
+    } catch { /* The owning Cove completes interrupted IDs through the ledger. */  }
   }
   func fire(_ event: String) {
     localEvent = event

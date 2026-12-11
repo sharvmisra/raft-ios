@@ -97,6 +97,7 @@ struct Ring: View {
   var partner = false
   var size: CGFloat = 46
   var initials: String?
+  var pending = false
   var body: some View {
     ZStack {
       Circle().stroke(Color.ink.opacity(0.12), lineWidth: 4)
@@ -104,6 +105,15 @@ struct Ring: View {
         partner ? Color.partnerRing : Color.sea,
         style: StrokeStyle(lineWidth: 4, lineCap: .round)
       ).rotationEffect(.degrees(-90))
+      if pending && value < goal {
+        Circle().trim(
+          from: Double(value) / Double(max(1, goal)), to: Double(value + 1) / Double(max(1, goal))
+        )
+        .stroke(Color.sea.opacity(0.40), style: StrokeStyle(lineWidth: 4, dash: [2, 4]))
+        .rotationEffect(.degrees(-90))
+        Image(systemName: "icloud.and.arrow.up").font(.system(size: 10)).foregroundStyle(Color.sea)
+          .padding(2).background(Color.sand, in: Capsule()).offset(y: size * 0.42)
+      }
       if let initials {
         Circle().fill((partner ? Color.coral : Color.sea).opacity(0.15)).padding(4)
         Text(initials).font(.system(size: size * 0.34, weight: .bold, design: .rounded))
@@ -117,6 +127,15 @@ struct Ring: View {
 enum Tactile {
   static var engine: CHHapticEngine?
   static func tick() { UIImpactFeedbackGenerator(style: .soft).impactOccurred() }
+  static func catchImpact() {
+    UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: 0.6)
+  }
+  static func eatTicks() async {
+    for delay in [333, 667, 667] {
+      do { try await Task.sleep(for: .milliseconds(delay)) } catch { return }
+      tick()
+    }
+  }
   static func success() { UINotificationFeedbackGenerator().notificationOccurred(.success) }
   static func sequence(_ stage: Bool) {
     guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else { return }
@@ -363,7 +382,10 @@ struct Companion: View {
       sync()
     }.onChange(of: hunger) { _, _ in sync() }
     .onChange(of: serial) { _, _ in
-      if !reduced && ["eat", "tap", "partnerArrived", "holdPaws", "stageUp"].contains(event) {
+      if !reduced
+        && ["eat", "catch", "tap", "partnerArrived", "holdPaws", "stageUp", "emerge", "crouch"]
+          .contains(event)
+      {
         if event == "tap" { model.setInput("tapVariant", value: Double(Int.random(in: 0..<4))) }
         model.triggerInput(event)
       }

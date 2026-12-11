@@ -15,3 +15,11 @@ The motion table starts the home spring **after** twelve idle seconds and allows
 Simulator inspection exposed a pre-existing still-image issue: SwiftUI’s named asset lookup logged an error for the loose PNGs even though the unit test could load them with UIKit. The Cove mask, reduced-motion character, Album and stage portrait now use that same successful bundle lookup. It restores the art and allows the water tint to follow its alpha.
 
 Build and eight tests passed on the iPhone 16e simulator. The final paired-Cove screenshot shows the translucent submerged belly, foam line, and mirrored head below the water. Both step screenshots come from the normal onboarding and check-in flows.
+
+## Step 3 · Check-in and feeding
+
+The receipt and the visual catch are independent events. The App Group ledger records both against the upload UUID, so an early receipt waits for the end of eating and a late receipt can credit the next visible Cove. Leaving during a flight consumes the catch. Relaunch recovery treats a saved capture as fed, since replaying an uncertain catch would risk celebrating twice. Entries expire after 48 hours. Only the server snapshot supplies the final fish and workout totals.
+
+The last 60 ms of the flight sample the transformed paw position directly. A slow camera callback leaves a full readable polaroid sequence after the image is ready. Extra photos reserve the existing Feed tab as their destination. A permanent upload failure remains available for manual retry, while transient failures keep their existing retry schedule.
+
+The iPhone 16e build and ten tests passed. The simulator captures show the shutter transition, the dotted pending ring, and the paired Cove after a retry. The unit tests exercise a moving target throughout the final 60 ms and reopen the ledger before crediting.

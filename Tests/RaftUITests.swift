@@ -45,6 +45,10 @@ final class RaftUITests: XCTestCase {
     press("Open the cove")
     press("Snap a workout")
     press("Take workout photo")
+    let flight = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    flight.name = "Motion feeding from shutter"
+    flight.lifetime = .keepAlways
+    add(flight)
     press("Feed")
     let posted = app.staticTexts["Fed the pup"].firstMatch
     XCTAssertTrue(posted.waitForExistence(timeout: 35), app.debugDescription)
@@ -109,6 +113,10 @@ final class RaftUITests: XCTestCase {
     app.buttons["Snap a workout"].tap()
     app.buttons["Take workout photo"].tap()
     XCTAssertTrue(app.buttons["1 waiting to upload"].waitForExistence(timeout: 8))
+    let pending = XCTAttachment(screenshot: app.screenshot())
+    pending.name = "Motion pending credit"
+    pending.lifetime = .keepAlways
+    add(pending)
     app.terminate()
     app.launchArguments = []
     app.launch()

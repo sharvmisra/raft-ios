@@ -100,6 +100,11 @@ struct Root: View {
           }
         }
       }
+      .accessibilityHidden(store.sheet == .camera)
+      if store.sheet == .camera {
+        CameraScreen().background(Color.black.ignoresSafeArea())
+          .accessibilityAddTraits(.isModal).transition(.opacity.animation(Motion.fade)).zIndex(1)
+      }
       if store.busy {
         ProgressView().padding(16).background(.regularMaterial, in: Capsule()).accessibilityLabel(
           "Working")
@@ -123,12 +128,6 @@ struct Root: View {
     } message: {
       Text(store.alert ?? "")
     }
-    .fullScreenCover(
-      isPresented: Binding(
-        get: { store.sheet == .camera },
-        set: { if !$0 && store.sheet == .camera { store.sheet = nil } }
-      )
-    ) { CameraScreen() }
     .sheet(
       item: Binding(
         get: { store.sheet == .camera ? nil : store.sheet },
@@ -193,7 +192,7 @@ struct Root: View {
           Text(
             store.uploadIssue
               ?? "Your photos are saved on this device and will upload when connected.")
-          Button("Retry upload") { Task { await store.flush() } }
+          Button("Retry upload") { Task { await store.flush(retryFailed: true) } }
           ForEach(store.queued(), id: \.self) { file in
             Button("Discard saved upload", role: .destructive) { store.discard(file) }
           }
@@ -202,20 +201,23 @@ struct Root: View {
     }.presentationCornerRadius(32)
   }
   var tabBar: some View {
-            HStack {
-              ForEach(Destination.allCases, id: \.self) { dest in
-                Button {
-                  withAnimation(reduced ? Motion.fade : Motion.standard) { store.tab = dest }
-                  Tactile.tick()
-                } label: {
-                  VStack(spacing: 3) {
-                    Image(systemName: symbol(dest)).font(.system(size: 19, weight: .semibold))
-                    Text(dest.rawValue).font(.caption2.bold())
-                  }.frame(maxWidth: .infinity).padding(.vertical, 8).foregroundStyle(
-                    store.tab == dest ? Color.sea : Color.ink.opacity(0.58))
-                }.accessibilityAddTraits(store.tab == dest ? .isSelected : [])
-              }
-            }.padding(.horizontal, 8).background(Color.sand)
+    HStack {
+      ForEach(Destination.allCases, id: \.self) { dest in
+        Button {
+          withAnimation(reduced ? Motion.fade : Motion.standard) { store.tab = dest }
+          Tactile.tick()
+        } label: {
+          VStack(spacing: 3) {
+            Image(systemName: symbol(dest)).symbolEffect(
+              .bounce, options: .nonRepeating,
+              value: dest == .feed && !reduced ? store.feedBounce : 0
+            ).font(.system(size: 19, weight: .semibold))
+            Text(dest.rawValue).font(.caption2.bold())
+          }.frame(maxWidth: .infinity).padding(.vertical, 8).foregroundStyle(
+            store.tab == dest ? Color.sea : Color.ink.opacity(0.58))
+        }.accessibilityAddTraits(store.tab == dest ? .isSelected : [])
+      }
+    }.padding(.horizontal, 8).background(Color.sand)
   }
   func symbol(_ dest: Destination) -> String {
     switch dest {
