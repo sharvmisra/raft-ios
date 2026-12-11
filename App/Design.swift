@@ -5,6 +5,16 @@ import UIKit
 
 import class RiveRuntime.RiveViewModel
 
+extension Image {
+  init(portrait name: String) {
+    if let bitmap = UIImage(named: name) {
+      self.init(uiImage: bitmap)
+    } else {
+      self.init(systemName: "water.waves")
+    }
+  }
+}
+
 extension Color {
   init(hex: UInt32) {
     self.init(
@@ -129,112 +139,163 @@ enum Tactile {
     } catch { tick() }
   }
 }
-private final class Tilt: ObservableObject {
-  let motion = CMMotionManager()
-  @Published var offset: CGFloat = 0
-  func start() {
-    guard motion.isDeviceMotionAvailable, !motion.isDeviceMotionActive else { return }
-    motion.deviceMotionUpdateInterval = 0.1
-    motion.startDeviceMotionUpdates(to: .main) { [weak self] sample, _ in
-      self?.offset = max(-6, min(6, CGFloat(sample?.attitude.roll ?? 0) * 9))
-    }
-  }
-  func stop() {
-    motion.stopDeviceMotionUpdates()
-    offset = 0
-  }
-}
 struct WaterScene: View {
-  @Environment(\.accessibilityReduceMotion) var reduced
-  @Environment(\.scenePhase) var phase
-  @StateObject private var tilt = Tilt()
   var forceDay = false
+  var foreground = true
   var body: some View {
-    TimelineView(.animation(minimumInterval: 1 / 24, paused: reduced || phase != .active)) { time in
-      Canvas { ctx, s in
-        let w = s.width
-        let h = s.height
-        let t = reduced ? 0 : time.date.timeIntervalSinceReferenceDate
-        let hr = Calendar.current.component(.hour, from: time.date)
-        let night = !forceDay && (hr < 6 || hr >= 21)
-        let warm = !forceDay && (6...8).contains(hr) || !forceDay && (17...20).contains(hr)
-        func col(_ day: UInt32, _ dark: UInt32) -> Color { Color(hex: night ? dark : day) }
-        func pt(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: x * w, y: y * h) }
-        let sky = [
-          col(warm ? 0xf3be9c : 0x9ed8d1, 0x183e50), col(warm ? 0xffdfad : 0xf1e5c5, 0x6a9794),
-        ]
-        ctx.fill(
-          Path(CGRect(origin: .zero, size: s)),
-          with: .linearGradient(.init(colors: sky), startPoint: .zero, endPoint: pt(0, 0.65)))
-        let sun = CGRect(x: w * 0.69, y: h * 0.17, width: w * 0.135, height: w * 0.135)
-        ctx.fill(
-          Path(ellipseIn: sun.insetBy(dx: -8, dy: -8)), with: .color(Color.foam.opacity(0.14)))
-        ctx.fill(Path(ellipseIn: sun), with: .color(col(0xffecc3, 0xffe4aa)))
-        if night {
-          for i in 0..<38 {
-            let x = Double((i * 113 + 21) % 997) / 997
-            let y = Double((i * 127 + 45) % 457) / 1000
-            let r = CGFloat(i % 3 == 0 ? 2.5 : 1.4)
-            ctx.fill(
-              Path(ellipseIn: CGRect(origin: pt(x, y), size: CGSize(width: r, height: r))),
-              with: .color(Color.foam.opacity(0.65)))
-          }
-        }
-        func ridge(_ y: Double, _ a: Double, _ color: Color, _ drift: Double) {
-          var p = Path()
-          p.move(to: pt(-0.1, 1))
-          p.addLine(to: pt(-0.1, y))
-          for i in -8...110 {
-            let x = Double(i) / 100
-            let v =
-              sin(x * 8 + drift) * 0.55 + sin(x * 16 + 0.9 + drift) * 0.27 + sin(x * 24 + drift)
-              * 0.15
-            p.addLine(to: pt(x, y + v * a))
-          }
-          p.addLine(to: pt(1.1, 1))
-          p.closeSubpath()
-          ctx.fill(p, with: .color(color))
-        }
-        ridge(0.46, 0.065, col(0xa3bdb0, 0x517c7d), 0.4)
-        ridge(0.50, 0.062, col(0x719e90, 0x396564), 2.6)
-        let water = CGRect(x: 0, y: h * 0.53, width: w, height: h * 0.47)
-        ctx.fill(
-          Path(water),
-          with: .linearGradient(
-            .init(colors: [
-              col(0x92c7b8, 0x638e88), col(0x5ea99f, 0x3c7576), col(0x458d88, 0x315d65),
-            ]), startPoint: pt(0, 0.53), endPoint: pt(0, 1)))
-        for i in 0..<78 {
-          let y = 0.535 + Double((i * 73) % 451) / 1000
-          let x = Double((i * 109) % 1011) / 1000 + 0.01 * sin(t * 0.43 + Double(i))
-          var p = Path()
-          p.move(to: pt(x, y))
-          p.addQuadCurve(to: pt(x + Double(2 + i % 8) / 100, y), control: pt(x + 0.02, y + 0.003))
-          ctx.stroke(
-            p, with: .color(Color.foam.opacity(0.22)),
-            style: .init(lineWidth: i % 7 == 0 ? 2.4 : 1.2, lineCap: .round))
-        }
-        for side in [0, 1] {
-          for i in 0..<6 {
-            let x = side == 0 ? Double(i) * 0.022 - 0.04 : 1.04 - Double(i) * 0.018
-            let height = 0.10 + Double(i % 4) * 0.045
-            let bend = sin(t * 0.55 + Double(i)) * 0.009 + Double(tilt.offset) / Double(w)
-            var blade = Path()
-            blade.move(to: pt(x, 1.02))
-            blade.addQuadCurve(to: pt(x + bend + 0.018, 1 - height), control: pt(x - 0.045, 0.93))
-            blade.addQuadCurve(to: pt(x + 0.015, 1.02), control: pt(x + bend + 0.047, 0.93))
-            blade.closeSubpath()
-            ctx.fill(
-              blade,
-              with: .color(col(i % 2 == 0 ? 0x397d72 : 0x4e9280, i % 2 == 0 ? 0x2e5c5c : 0x39746e)))
-          }
+    AmbientWaterClock(forceDay: forceDay) { time, night, warm in
+      ZStack {
+        SkyAndFarWater(t: time, night: night, warm: warm)
+        if foreground {
+          NearWater(t: time)
+          ForegroundKelp(t: time, night: night)
         }
       }
-    }.accessibilityHidden(true).onAppear { if !reduced { tilt.start() } }.onDisappear {
-      tilt.stop()
-    }.onChange(of: phase) { _, next in
-      if next == .active && !reduced { tilt.start() } else { tilt.stop() }
     }
+  }
+}
+
+struct AmbientWaterClock<Content: View>: View {
+  var forceDay = false
+  @ViewBuilder var content: (Double, Bool, Bool) -> Content
+  @Environment(\.accessibilityReduceMotion) var reduced
+  @Environment(\.scenePhase) var phase
+  @State private var elapsed = 0.0
+  @State private var started: Date?
+  var body: some View {
+    TimelineView(.animation(minimumInterval: 1 / 24, paused: reduced || phase != .active)) {
+      frame in
+      let hr = Calendar.current.component(.hour, from: frame.date)
+      content(
+        reduced ? 0 : elapsed + (started.map { max(0, frame.date.timeIntervalSince($0)) } ?? 0),
+        !forceDay && (hr < 6 || hr >= 21),
+        !forceDay && ((6...8).contains(hr) || (17...20).contains(hr)))
+    }.onChange(of: !reduced && phase == .active, initial: true) { _, runs in
+      if runs {
+        started = Date()
+      } else if let start = started {
+        elapsed += Date().timeIntervalSince(start)
+        started = nil
+      }
+    }
+  }
+}
+
+struct SkyAndFarWater: View {
+  let t: Double, night: Bool, warm: Bool
+  var body: some View {
+    Canvas { ctx, s in
+      let w = s.width
+      let h = s.height
+      func col(_ day: UInt32, _ dark: UInt32) -> Color { Color(hex: night ? dark : day) }
+      func pt(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: x * w, y: y * h) }
+      let sky = [
+        col(warm ? 0xf3be9c : 0x9ed8d1, 0x183e50), col(warm ? 0xffdfad : 0xf1e5c5, 0x6a9794),
+      ]
+      ctx.fill(
+        Path(CGRect(origin: .zero, size: s)),
+        with: .linearGradient(.init(colors: sky), startPoint: .zero, endPoint: pt(0, 0.65)))
+      let sun = CGRect(x: w * 0.12, y: h * 0.30 - w * 0.06, width: w * 0.12, height: w * 0.12)
+      ctx.fill(
+        Path(ellipseIn: sun.insetBy(dx: -8, dy: -8)), with: .color(Color.foam.opacity(0.14)))
+      ctx.fill(Path(ellipseIn: sun), with: .color(col(0xffecc3, 0xffe4aa)))
+      if night {
+        for i in 0..<38 {
+          let x = Double((i * 113 + 21) % 997) / 997
+          let y = 0.06 + Double((i * 127 + 45) % 340) / 1000
+          if y >= 0.12 && y <= 0.22 && x >= 0.05 && x <= 0.95 { continue }
+          let r = CGFloat(i % 3 == 0 ? 2.5 : 1.4)
+          ctx.fill(
+            Path(ellipseIn: CGRect(origin: pt(x, y), size: CGSize(width: r, height: r))),
+            with: .color(
+              Color.foam.opacity(0.6 + 0.2 * sin(t * 2 * .pi / Double(3 + i % 4) + Double(i)))))
+        }
+      }
+      func ridge(_ y: Double, _ a: Double, _ color: Color, _ drift: Double) {
+        var p = Path()
+        p.move(to: pt(-0.1, 1))
+        p.addLine(to: pt(-0.1, y))
+        for i in -8...110 {
+          let x = Double(i) / 100
+          let v =
+            sin(x * 8 + drift) * 0.55 + sin(x * 16 + 0.9 + drift) * 0.27 + sin(x * 24 + drift)
+            * 0.15
+          p.addLine(to: pt(x, y + v * a))
+        }
+        p.addLine(to: pt(1.1, 1))
+        p.closeSubpath()
+        ctx.fill(p, with: .color(color))
+      }
+      ridge(0.42, 0.035, col(0xa3bdb0, 0x517c7d), 0.4)
+      ridge(0.45, 0.025, col(0x719e90, 0x396564), 2.6)
+      let water = CGRect(x: 0, y: h * 0.47, width: w, height: h * 0.53)
+      ctx.fill(
+        Path(water),
+        with: .linearGradient(
+          .init(colors: [
+            col(0x92c7b8, 0x638e88), col(0x5ea99f, 0x3c7576), col(0x458d88, 0x315d65),
+          ]), startPoint: pt(0, 0.47), endPoint: pt(0, 1)))
+      for i in 0..<78 {
+        let y = 0.475 + Double((i * 73) % 451) / 1000
+        let x =
+          Double((i * 109) % 1011) / 1000 + 0.01 * sin((night ? 0 : t) * 2 * .pi / 14 + Double(i))
+        var p = Path()
+        p.move(to: pt(x, y))
+        p.addQuadCurve(to: pt(x + Double(2 + i % 8) / 100, y), control: pt(x + 0.02, y + 0.003))
+        ctx.stroke(
+          p, with: .color(Color.foam.opacity(0.22)),
+          style: .init(lineWidth: i % 7 == 0 ? 2.4 : 1.2, lineCap: .round))
+      }
+    }.accessibilityHidden(true)
+  }
+}
+
+struct NearWater: View {
+  let t: Double
+  @Environment(\.accessibilityReduceMotion) var reduced
+  var body: some View {
+    Canvas { ctx, s in
+      for i in 0..<6 {
+        let phase = Double(i) * 1.3
+        let x = (0.09 + Double(i) * 0.15 + 0.03 * sin(t * 2 * .pi / 11 + phase)) * s.width
+        let y = (0.60 + Double(i * 7 % 19) / 100) * s.height
+        var glint = Path()
+        glint.move(to: CGPoint(x: x, y: y))
+        glint.addQuadCurve(to: CGPoint(x: x + 16, y: y), control: CGPoint(x: x + 8, y: y + 2))
+        ctx.stroke(
+          glint,
+          with: .color(
+            .foam.opacity(reduced ? 0.15 : 0.175 + 0.075 * sin(t * 2 * .pi / 11 + phase))),
+          lineWidth: 1.5)
+      }
+    }.accessibilityHidden(true)
+  }
+}
+
+struct ForegroundKelp: View {
+  let t: Double, night: Bool
+  var body: some View {
+    Canvas { ctx, s in
+      func pt(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: x * s.width, y: y * s.height) }
+      for side in [0, 1] {
+        for i in 0..<6 {
+          let x = side == 0 ? Double(i) * 0.022 - 0.04 : 1.04 - Double(i) * 0.018
+          let height = 0.10 + Double(i % 4) * 0.035
+          let bend = sin(t * 2 * .pi / 11 + Double(i)) * 0.009
+          var blade = Path()
+          blade.move(to: pt(x, 1.02))
+          blade.addQuadCurve(to: pt(x + bend + 0.018, 1 - height), control: pt(x - 0.045, 0.93))
+          blade.addQuadCurve(to: pt(x + 0.015, 1.02), control: pt(x + bend + 0.047, 0.93))
+          blade.closeSubpath()
+          ctx.fill(
+            blade,
+            with: .color(
+              Color(
+                hex: night ? (i % 2 == 0 ? 0x2e5c5c : 0x39746e) : (i % 2 == 0 ? 0x397d72 : 0x4e9280)
+              )))
+        }
+      }
+    }.accessibilityHidden(true)
   }
 }
 struct Companion: View {
@@ -250,10 +311,11 @@ struct Companion: View {
   @Environment(\.accessibilityReduceMotion) private var reduced
   @Environment(\.scenePhase) private var phase
   @StateObject private var model: RiveViewModel
-  @State private var look = CGSize.zero
+  var guided = false, aim = 0.0, swim = 0.0
   init(
     species: Species = Species.load(), stage: Int = 1, mood: String = "happy", hunger: Double = 100,
-    serial: Int = 0, event: String = "", side: Double = 1, coat: Int = 0, rock: Int = 0
+    serial: Int = 0, event: String = "", side: Double = 1, coat: Int = 0, rock: Int = 0,
+    guided: Bool = false, aim: Double = 0, swim: Double = 0
   ) {
     self.species = species
     self.stage = stage
@@ -263,6 +325,9 @@ struct Companion: View {
     self.event = event
     self.side = side
     self.coat = coat
+    self.guided = guided
+    self.aim = aim
+    self.swim = swim
     self.rock = rock
     _model = StateObject(
       wrappedValue: RiveViewModel(
@@ -271,41 +336,35 @@ struct Companion: View {
   }
   var body: some View {
     ZStack {
-      if mood == "celebrating" {
-        Image(species.asset(stage, "happy")).resizable().scaledToFit().scaleEffect(
+      if mood == "celebrating" && !guided {
+        Image(portrait: species.asset(stage, "happy")).resizable().scaledToFit().scaleEffect(
           x: -0.76, y: 0.76
         ).offset(x: 52, y: 32).opacity(0.36)
       }
       if reduced {
-        Image(species.asset(stage, mood == "resting" ? "sleepy" : mood)).resizable().scaledToFit()
+        Image(portrait: species.asset(stage, mood == "resting" ? "sleepy" : mood)).resizable()
+          .scaledToFit()
           .transition(.opacity)
       } else {
-        model.view().allowsHitTesting(false).offset(look)
+        model.view().allowsHitTesting(false)
       }
-    }.contentShape(Rectangle()).gesture(
-      DragGesture(minimumDistance: 0).onChanged { v in
-        if !reduced {
-          model.setInput(
-            "aim", value: v.translation.width < -3 ? -1.0 : v.translation.width > 3 ? 1.0 : 0.0)
-          look = CGSize(
-            width: max(-3, min(3, v.translation.width / 10)),
-            height: max(-2, min(2, v.translation.height / 10)))
-        }
-      }.onEnded { _ in
-        withAnimation(Motion.standard) { look = .zero }
-        model.setInput("aim", value: 0.0)
-        if !reduced {
-          model.setInput("tapVariant", value: Double(Int.random(in: 0..<4)))
-          model.triggerInput("tap")
-        }
-        Tactile.tick()
+    }
+    .onTapGesture {
+      guard !guided else { return }
+      if !reduced {
+        model.setInput("tapVariant", value: Double(Int.random(in: 0..<4)))
+        model.triggerInput("tap")
       }
-    )
+      Tactile.tick()
+    }
+    .onChange(of: aim) { _, value in if !reduced { model.setInput("aim", value: value) } }
+    .onChange(of: swim) { _, value in if !reduced { model.setInput("swim", value: value) } }
     .onAppear { sync() }.onChange(of: reduced) { _, _ in sync() }.onChange(of: mood) { _, _ in
       sync()
     }.onChange(of: hunger) { _, _ in sync() }
     .onChange(of: serial) { _, _ in
       if !reduced && ["eat", "tap", "partnerArrived", "holdPaws", "stageUp"].contains(event) {
+        if event == "tap" { model.setInput("tapVariant", value: Double(Int.random(in: 0..<4))) }
         model.triggerInput(event)
       }
     }
@@ -326,7 +385,7 @@ struct Companion: View {
       "mode",
       value: Double(
         ["waiting": 1, "celebrating": 2, "sleepy": 3, "resting": 3, "paused": 4][mood] ?? 0))
-    model.setInput("aim", value: 0.0)
+    model.setInput("aim", value: aim)
     model.setInput("rock", value: Double(rock))
     model.setInput("waitingSide", value: mood == "waiting" ? side : 0)
     model.setInput("coat", value: Double(coat))

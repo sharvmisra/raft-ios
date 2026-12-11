@@ -71,6 +71,7 @@ struct RaftShortcuts: AppShortcutsProvider {
 struct Root: View {
   @Environment(Store.self) var store
   @Environment(\.scenePhase) var phase
+  @Environment(\.accessibilityReduceMotion) var reduced
   @Namespace var motion
   var body: some View {
     @Bindable var store = store
@@ -79,30 +80,24 @@ struct Root: View {
         if store.onboarding {
           Welcome()
         } else {
-          VStack(spacing: 0) {
-            Group {
-              switch store.tab {
-              case .cove: Cove(motion: motion)
-              case .feed: Feed(motion: motion)
-              case .album: Album()
-              case .settings: Preferences()
-              }
-            }.frame(maxWidth: .infinity, maxHeight: .infinity)
-            HStack {
-              ForEach(Destination.allCases, id: \.self) { dest in
-                Button {
-                  withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) { store.tab = dest }
-                  Tactile.tick()
-                } label: {
-                  VStack(spacing: 3) {
-                    Image(systemName: symbol(dest)).font(.system(size: 19, weight: .semibold))
-                    Text(dest.rawValue).font(.caption2.bold())
-                  }.frame(maxWidth: .infinity).padding(.vertical, 8).foregroundStyle(
-                    store.tab == dest ? Color.sea : Color.ink.opacity(0.58))
-                }.accessibilityAddTraits(store.tab == dest ? .isSelected : [])
-              }
-            }.padding(.horizontal, 8).background(Color.sand)
-          }.background(Color.sand)
+          if store.tab == .cove {
+            ZStack(alignment: .bottom) {
+              Cove(motion: motion).ignoresSafeArea()
+              tabBar
+            }
+          } else {
+            VStack(spacing: 0) {
+              Group {
+                switch store.tab {
+                case .cove: EmptyView()
+                case .feed: Feed(motion: motion)
+                case .album: Album()
+                case .settings: Preferences()
+                }
+              }.frame(maxWidth: .infinity, maxHeight: .infinity)
+              tabBar
+            }.background(Color.sand)
+          }
         }
       }
       if store.busy {
@@ -205,6 +200,22 @@ struct Root: View {
         }.padding().presentationDetents([.medium])
       }
     }.presentationCornerRadius(32)
+  }
+  var tabBar: some View {
+            HStack {
+              ForEach(Destination.allCases, id: \.self) { dest in
+                Button {
+                  withAnimation(reduced ? Motion.fade : Motion.standard) { store.tab = dest }
+                  Tactile.tick()
+                } label: {
+                  VStack(spacing: 3) {
+                    Image(systemName: symbol(dest)).font(.system(size: 19, weight: .semibold))
+                    Text(dest.rawValue).font(.caption2.bold())
+                  }.frame(maxWidth: .infinity).padding(.vertical, 8).foregroundStyle(
+                    store.tab == dest ? Color.sea : Color.ink.opacity(0.58))
+                }.accessibilityAddTraits(store.tab == dest ? .isSelected : [])
+              }
+            }.padding(.horizontal, 8).background(Color.sand)
   }
   func symbol(_ dest: Destination) -> String {
     switch dest {

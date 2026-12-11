@@ -163,7 +163,7 @@ struct Album: View {
             HStack(spacing: 14) {
               ForEach([1] + p.weeks.reversed().compactMap(\.portrait), id: \.self) { n in
                 VStack {
-                  Image(store.species.asset(n, "happy")).resizable().scaledToFit().frame(
+                  Image(portrait: store.species.asset(n, "happy")).resizable().scaledToFit().frame(
                     width: 130, height: 115
                   ).background(Color.sea.opacity(0.2))
                   Text(store.species.stage(n)).font(.caption.bold())

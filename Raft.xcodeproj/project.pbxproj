@@ -56,7 +56,9 @@
 		811EA2A7C28757BD884FCFBC /* StageMoment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2540579854262D288C381686 /* StageMoment.swift */; };
 		83F138F20E67452060EFF183 /* otter.json in Resources */ = {isa = PBXBuildFile; fileRef = F113592723113A785663476F /* otter.json */; };
 		8401D57D8CDF115FB8BECD7A /* otter-1-celebrating.png in Resources */ = {isa = PBXBuildFile; fileRef = 3A19A00FFD8C9783390DBAA1 /* otter-1-celebrating.png */; };
+		88F721CE0D9629D6A389DD8F /* OtterPhysics.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25E44AD5D6E1D894622B087 /* OtterPhysics.swift */; };
 		8DDABC23C640EEE8A05DEBB4 /* otter-1-hungry-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = 43153AFD7FCD5328E79D9282 /* otter-1-hungry-ink.png */; };
+		8E082CBFFD6BB11C2B151804 /* OtterPhysicsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522E81843EBCA35EEB9FD4AF /* OtterPhysicsTests.swift */; };
 		8E6A1B3ECE17C6A632501874 /* otter-2-hungry-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = DDF473EF51DF220267B2A882 /* otter-2-hungry-ink.png */; };
 		8F5946FE4446BCC6626A5CB6 /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 349E1184022DBFE4EBF5585B /* Design.swift */; };
 		91157C6E95B3FF6D00FDA345 /* otter-2-celebrating.png in Resources */ = {isa = PBXBuildFile; fileRef = 19C2E59F2058171B2265AE48 /* otter-2-celebrating.png */; };
@@ -92,6 +94,7 @@
 		E28AA2B41ED84792AF6A7FD4 /* otter-1-sleepy.png in Resources */ = {isa = PBXBuildFile; fileRef = C42520527DD9BF1032597E17 /* otter-1-sleepy.png */; };
 		E3C349202EE5D1DA5E0FC1B7 /* otter-1-waiting.png in Resources */ = {isa = PBXBuildFile; fileRef = 984C6E2774A35BF47E3FEE56 /* otter-1-waiting.png */; };
 		E9FA9EE62F621918AB582D66 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 805638DBEA967DE283114696 /* Assets.xcassets */; };
+		EC6F6D1344B47D7F6234BE29 /* OtterInWater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30B9969F69D6894E54746864 /* OtterInWater.swift */; };
 		ECC10C9AA23CA66066476696 /* otter-2-celebrating-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = A63DE59B3E4BB487AFF0C1D4 /* otter-2-celebrating-ink.png */; };
 		F5C12B5227E5DA4E5A5185F5 /* otter-1-sleepy.png in Resources */ = {isa = PBXBuildFile; fileRef = C42520527DD9BF1032597E17 /* otter-1-sleepy.png */; };
 		F6036B5956A5D0828BBC4D6C /* otter-2-peckish-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = 7D32C68245BA8F4A79E9B9D3 /* otter-2-peckish-ink.png */; };
@@ -157,6 +160,7 @@
 		2540579854262D288C381686 /* StageMoment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StageMoment.swift; sourceTree = "<group>"; };
 		2B8F8064AE7C4B9B5E8175AC /* RaftWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = RaftWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		2D9921B9A181736D936AC489 /* otter-1-hungry.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-1-hungry.png"; sourceTree = "<group>"; };
+		30B9969F69D6894E54746864 /* OtterInWater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OtterInWater.swift; sourceTree = "<group>"; };
 		349E1184022DBFE4EBF5585B /* Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Design.swift; sourceTree = "<group>"; };
 		3A19A00FFD8C9783390DBAA1 /* otter-1-celebrating.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-1-celebrating.png"; sourceTree = "<group>"; };
 		3DEB41D00938D80AE381E707 /* PhotoCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCache.swift; sourceTree = "<group>"; };
@@ -165,6 +169,7 @@
 		43153AFD7FCD5328E79D9282 /* otter-1-hungry-ink.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-1-hungry-ink.png"; sourceTree = "<group>"; };
 		4AB115ED5A796D5E37F49E44 /* otter-1-paused-ink.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-1-paused-ink.png"; sourceTree = "<group>"; };
 		4CFB033273AC45FBE3B51DDA /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		522E81843EBCA35EEB9FD4AF /* OtterPhysicsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OtterPhysicsTests.swift; sourceTree = "<group>"; };
 		53D0E222583A088BF862FB82 /* RaftUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = RaftUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		57BD812E1394A5670606F7BD /* RaftUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaftUITests.swift; sourceTree = "<group>"; };
 		57E07DD5BA11EBA6E08FBA34 /* UploadQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadQueue.swift; sourceTree = "<group>"; };
@@ -187,6 +192,7 @@
 		99EAE4EF9DB66C7B2B2A36A6 /* RaftTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaftTests.swift; sourceTree = "<group>"; };
 		9B9B6BA8AB991EF45585B55F /* otter-2-waiting-ink.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-2-waiting-ink.png"; sourceTree = "<group>"; };
 		A227D5D58D2E860F417ADE72 /* otter-2-peckish.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-2-peckish.png"; sourceTree = "<group>"; };
+		A25E44AD5D6E1D894622B087 /* OtterPhysics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OtterPhysics.swift; sourceTree = "<group>"; };
 		A4CC68110EDE5495F734E20A /* Pages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pages.swift; sourceTree = "<group>"; };
 		A63DE59B3E4BB487AFF0C1D4 /* otter-2-celebrating-ink.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-2-celebrating-ink.png"; sourceTree = "<group>"; };
 		A6F4B102FFE2B28A88D6B712 /* otter-2-paused.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-2-paused.png"; sourceTree = "<group>"; };
@@ -237,6 +243,8 @@
 				349E1184022DBFE4EBF5585B /* Design.swift */,
 				3F3F5E446762338CB066BDC1 /* Moments.swift */,
 				8FFF14DAF2F175FA14D57D78 /* Network.swift */,
+				30B9969F69D6894E54746864 /* OtterInWater.swift */,
+				A25E44AD5D6E1D894622B087 /* OtterPhysics.swift */,
 				A4CC68110EDE5495F734E20A /* Pages.swift */,
 				3DEB41D00938D80AE381E707 /* PhotoCache.swift */,
 				DF570D50A293A644BFC7E425 /* RaftApp.swift */,
@@ -254,6 +262,7 @@
 		2BB1181C61B169393D8C5C5D /* UnitTests */ = {
 			isa = PBXGroup;
 			children = (
+				522E81843EBCA35EEB9FD4AF /* OtterPhysicsTests.swift */,
 				99EAE4EF9DB66C7B2B2A36A6 /* RaftTests.swift */,
 			);
 			path = UnitTests;
@@ -611,6 +620,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8E082CBFFD6BB11C2B151804 /* OtterPhysicsTests.swift in Sources */,
 				1955A83C878D4EB4A1DA9834 /* RaftTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -644,6 +654,8 @@
 				9C92EA5CB47F23BB0CB44121 /* Intents.swift in Sources */,
 				CF55241EBF0A5A46BA102292 /* Moments.swift in Sources */,
 				35EC61E378CA7B972F99A8D4 /* Network.swift in Sources */,
+				EC6F6D1344B47D7F6234BE29 /* OtterInWater.swift in Sources */,
+				88F721CE0D9629D6A389DD8F /* OtterPhysics.swift in Sources */,
 				5ACCC3F87CDEB6BC9D28C8A7 /* Pages.swift in Sources */,
 				BD1479BCC3009F59BC93FEA9 /* PhotoCache.swift in Sources */,
 				CB6723E4A949F00B3A8B3ACC /* RaftApp.swift in Sources */,

@@ -14,7 +14,7 @@ struct StageMoment: View {
         Spacer()
         if reveal {
           VStack(spacing: 0) {
-            Image(Species.load(pair.species).asset(pair.stage, "happy")).resizable().scaledToFit()
+            Image(portrait: Species.load(pair.species).asset(pair.stage, "happy")).resizable().scaledToFit()
               .frame(height: 178)
             Text(pair.name).foregroundStyle(Color.ink).font(.headline).padding(.bottom, 8)
           }
