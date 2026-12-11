@@ -92,10 +92,10 @@ struct OtterInWater: View {
         .position(x: center.x, y: waterY + (waterY - center.y - bodyOffset) * 0.45)
         .mask(alignment: .topLeading) { Rectangle().offset(y: waterY) }
         .accessibilityHidden(true)
-      Ellipse().fill(Color.deep.opacity(0.18)).frame(
-        width: 0.62 * w * scale, height: 0.05 * w * scale
+      Ellipse().fill(Color.deep.opacity(0.10)).frame(
+        width: 0.50 * w * scale, height: 0.04 * w * scale
       )
-      .blur(radius: 8).opacity(surfaceStrength).position(x: shadow.x, y: shadow.y + 4)
+      .blur(radius: 12).opacity(surfaceStrength).position(x: shadow.x, y: shadow.y + 4)
       WakeField(marks: physics.wakes, time: physics.elapsed)
       Companion(
         species: species, stage: stage, mood: mood, hunger: hungerOverride ?? pair.state.hunger,
