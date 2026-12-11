@@ -1,0 +1,9 @@
+// Copy to Local.xcconfig for a hosted build. Only public iOS values belong here.
+DEVELOPMENT_TEAM = YOUR_APPLE_TEAM_ID
+RAFT_APP_ID = com.yourcompany.raft
+RAFT_APP_GROUP = group.$(RAFT_APP_ID)
+RAFT_LINK_HOST = raft.yourcompany.com
+SUPABASE_URL = https:/$()/YOUR_PROJECT.supabase.co
+SUPABASE_ANON_KEY = YOUR_PUBLISHABLE_KEY
+REVENUECAT_PUBLIC_KEY = appl_YOUR_PUBLIC_SDK_KEY
+POSTHOG_PROJECT_KEY =

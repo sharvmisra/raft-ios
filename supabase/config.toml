@@ -1,0 +1,40 @@
+project_id = "raft"
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+[db]
+port = 54322
+major_version = 17
+[auth]
+enabled = true
+site_url = "raft://signin"
+[auth.external.apple]
+enabled = true
+client_id = "env(APPLE_CLIENT_ID)"
+secret = "env(APPLE_CLIENT_SECRET)"
+[storage]
+enabled = true
+file_size_limit = "4MiB"
+[functions.pair]
+verify_jwt = false
+[functions.submit-checkin]
+verify_jwt = false
+[functions.create-invite]
+verify_jwt = false
+[functions.accept-invite]
+verify_jwt = false
+[functions.nudge]
+verify_jwt = false
+[functions.request-pause]
+verify_jwt = false
+[functions.invite-preview]
+verify_jwt = false
+[functions.revenuecat-webhook]
+verify_jwt = false
+[functions.dispatch]
+verify_jwt = false
+[functions.photo-content]
+verify_jwt = false
+[functions.apple-grant]
+verify_jwt = false

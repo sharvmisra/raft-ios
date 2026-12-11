@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="400" viewBox="0 0 420 400">
+<defs>
+ <linearGradient id="fur" x2=".65" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#c68c64"/><stop offset=".52" stop-color="#b17a55"/><stop offset="1" stop-color="#8c593e"/></linearGradient>
+ <linearGradient id="cream" x2=".3" y2="1"><stop stop-color="#ffdfb6"/><stop offset="1" stop-color="#eac29a"/></linearGradient>
+</defs>
+<g id="Pup">
+ <g id="Perch"><path fill="#638a83" stroke="#567b75" stroke-width="3" d="M75 329Q84 312 117 313Q144 286 186 299Q218 280 253 300Q298 291 328 325Q345 341 317 350Q211 370 102 349Q65 345 75 329Z"/><path fill="#aac3b4" d="M99 326Q130 308 163 314Q122 314 99 331Z"/></g>
+ <!-- A tucked tail, little webbed feet and a soft, pear-shaped belly. -->
+ <path fill="#805039" stroke="#684632" stroke-width="3" d="M260 271C302 289 341 281 355 254C359 249 362 252 361 261C358 305 311 329 263 318Z"/>
+ <path fill="#c89870" d="M294 299Q339 296 356 263Q348 298 302 309Z"/>
+ <g id="Torso">
+ <path fill="url(#fur)" stroke="#684632" stroke-width="3.4" d="M161 193C180 174 222 171 243 191C266 209 267 232 283 247C311 279 298 313 265 328C225 348 172 334 153 300C137 271 137 217 161 193Z"/>
+ <path fill="url(#cream)" d="M167 211Q185 187 212 206C227 217 223 230 239 245C257 263 276 291 250 310C224 330 186 313 171 286C160 267 155 229 167 211Z"/>
+ <path fill="#d3a57f" d="M180 282q6 4 9 1q-3 8-9-1m23 12q6 3 9-1q-3 8-9 1m9-17q5 3 8 0q-3 7-8 0"/>
+ <g fill="#896046" stroke="#684632" stroke-width="3">
+ <path d="M175 290Q172 304 160 306C150 308 144 299 137 303C127 309 136 328 153 335C173 342 198 337 203 321Q205 303 190 295Z"/>
+ <path d="M252 308Q266 318 280 310C290 304 294 296 300 300C311 307 303 330 288 338C271 349 249 345 241 335Q229 319 244 311Z"/></g>
+ <g fill="none" stroke="#b78c6e" stroke-width="3" stroke-linecap="round"><path d="M145 318q4 7 11 9m-2-13q3 6 10 9m119 6q8-4 12-12m-22 12q7-5 10-11"/></g>
+ </g>
+ <g id="Head">
+ <g fill="#a36b4b" stroke="#684632" stroke-width="3.4"><path d="M119 135C96 139 87 120 95 105C101 93 122 94 131 111Z"/><path d="M229 96C242 76 260 85 264 99C269 112 259 123 244 122Z"/></g>
+ <g fill="#685047"><ellipse cx="109" cy="115" rx="8" ry="10"/><ellipse cx="249" cy="104" rx="8" ry="9"/></g>
+ <path fill="url(#fur)" stroke="#684632" stroke-width="3.4" d="M104 151C103 124 120 100 145 90C156 85 163 84 173 82Q171 79 168 75Q178 73 188 80Q189 72 193 69Q200 73 203 81C231 84 252 103 261 124C271 149 267 175 249 192C229 213 179 226 142 210C118 201 99 184 102 164L97 166Q99 157 104 151Z"/>
+ <path fill="#cea17e" d="M119 133Q133 104 160 101Q139 106 125 134ZM208 91q11 1 17 7q-10-4-17-3z"/>
+ <path fill="#d8aa84" d="M106 164q11-10 20-9q-9 6-15 13m146-24q-9-6-16-3q9 1 14 8"/>
+ <g id="Eyes" fill="#352d2c"><ellipse cx="147" cy="151" rx="7.8" ry="9.5"/><ellipse cx="215" cy="141" rx="7.8" ry="9.5"/>
+ <g fill="#fff5dc"><circle cx="145" cy="148" r="2.6"/><circle cx="213" cy="138" r="2.6"/></g></g>
+ <g stroke="#78553e" fill="none" stroke-linecap="round" stroke-width="3"><path d="M137 136q6-6 13-5m51-7q7-3 13 1"/></g>
+ <g fill="#e9a18a"><ellipse cx="133" cy="168" rx="10" ry="4.5"/><ellipse cx="234" cy="154" rx="10" ry="4.5"/></g>
+ <path fill="#f1d1a9" d="M147 171C148 159 165 151 179 153C194 144 213 149 217 161C220 175 207 183 193 180C185 191 167 193 160 184Q146 184 147 171Z"/>
+ <path fill="#443630" d="M169 156Q179 151 188 153C195 154 192 161 184 165Q180 167 175 164Q168 162 169 156Z"/>
+ <path fill="#927665" d="M173 155q7-3 11-2q-4 3-11 4z"/>
+ <path fill="none" stroke="#795744" stroke-width="2.4" stroke-linecap="round" d="M182 164l1 6q-4 6-11 4m11-4q5 4 11 0"/>
+ <g fill="#8e6a52"><circle cx="158" cy="170" r="1.3"/><circle cx="163" cy="173" r="1.2"/><circle cx="202" cy="162" r="1.4"/><circle cx="207" cy="165" r="1.2"/></g>
+ <g fill="none" stroke="#76543e" stroke-width="2.2" stroke-linecap="round"><path d="M153 171q-22-6-38-5m39 10q-23 1-36 7m90-20q21-13 34-15m-33 19q21-5 37-3"/></g>
+ </g>
+ <g id="Eyelids"><g fill="#b9835e"><ellipse cx="147" cy="151" rx="11" ry="12"/><ellipse cx="215" cy="141" rx="11" ry="12"/></g><g stroke="#584233" fill="none" stroke-width="3.5" stroke-linecap="round"><path d="M139 152q7 6 15-2m53-7q7 5 15-3"/></g></g>
+ <g id="Kelp"><path fill="#558f72" stroke="#49795f" stroke-width="2" d="M146 240Q178 251 211 242Q252 232 262 222L263 241Q202 278 150 258Z"/><path fill="#86ab7a" d="M178 257Q204 262 236 247Q217 269 192 269Z"/></g>
+ <g id="Scarf"><path fill="#d87964" stroke="#9c6652" stroke-width="2" d="M154 210Q200 222 247 187L251 199Q213 233 155 222Z"/><path fill="#eb9b7c" d="M230 208l11-8 17 38-12 5z"/><path stroke="#f9d4a7" stroke-width="3" d="M245 226l9-4m-7 10l9-4"/></g>
+ <g id="Silver"><path fill="none" stroke="#e4ded2" stroke-width="2.6" stroke-linecap="round" d="M150 170l-29-7m31 12l-28 5m85-16l28-13m-27 17l28-3"/></g>
+ <g id="Stone"><path fill="#70948c" stroke="#4d716d" stroke-width="2.5" d="M176 238q-4-8 6-17q7-8 21-6q13-1 17 8q6 11-5 16q-10 7-27 5q-9 0-12-6Z"/><path fill="#b2cabe" d="M182 229q7-13 25-10q-13 2-23 13z"/></g>
+ <g id="Moonstone"><path fill="#b7cacf" stroke="#758b95" stroke-width="2" d="M179 232Q178 219 193 215Q209 211 217 223Q224 236 208 240Q190 248 179 232Z"/><path fill="#f4eacf" d="M191 228q1-8 9-9q-5 7 1 12q-7 4-10-3Z"/></g>
+ <g id="SeaGlass"><path fill="#74b3a0" stroke="#527d73" stroke-width="2" d="M178 231L187 217L209 213L219 225L212 238L189 242Z"/><path fill="#b9d9bb" d="M185 230l6-9 13-4-10 11z"/></g>
+ <g id="Meal"><path fill="#eec29b" stroke="#985e4b" stroke-width="2.5" d="M182 235Q174 221 181 214Q187 207 193 211Q201 200 208 210Q218 208 220 219Q220 229 203 238Z"/><path fill="none" stroke="#c38972" stroke-width="2" d="M202 234l-16-17m16 15l-5-18m8 17l5-17"/></g>
+ <g id="Paws" fill="#9e6d4e" stroke="#704c37" stroke-width="2.8"><path d="M148 225Q147 211 158 210Q169 208 175 219L185 225C194 232 186 244 178 244C166 246 151 236 148 225Z"/><path d="M230 202Q242 198 248 209C253 222 238 232 227 235Q212 238 211 229C209 224 216 220 219 215Z"/></g>
+ <g fill="none" stroke="#c99a76" stroke-width="2.2" stroke-linecap="round"><path d="M173 231l7 5m-4-9l8 5m35-4l7-5m-5 8l8-5"/></g>
+</g>
+</svg>

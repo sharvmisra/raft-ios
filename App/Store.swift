@@ -1,0 +1,536 @@
+import Network
+import Observation
+import SwiftData
+import SwiftUI
+import UserNotifications
+import WidgetKit
+
+@Model
+final class CacheRecord {
+  @Attribute(.unique) var owner: String
+  var payload: Data
+  init(_ owner: String, _ payload: Data) {
+    self.owner = owner
+    self.payload = payload
+  }
+}
+enum Destination: String, CaseIterable {
+  case cove = "Cove"
+  case feed = "Feed"
+  case album = "Album"
+  case settings = "Settings"
+}
+enum Sheet: String, Identifiable {
+  case camera, paywall, invite, archive, rest, deleteAccount, pending
+  var id: String { rawValue }
+}
+struct InvitePreview: Codable {
+  var pet, name: String
+  var rock: Int
+}
+struct Draft: Codable {
+  var goal = 3, rock = 0
+  var pet = "Pip", name = "", relationship = "Partner", obstacle = "Too busy"
+  var age = false
+  var notificationOptIn: Bool?
+}
+@Observable @MainActor
+final class Store {
+  let api = API()
+  private let stream = PairStream()
+  private let reachability = NWPathMonitor()
+  var lastCapture: UIImage?
+  var captureSerial = 0
+  private var retryDelay = 3.0
+  private var retry: Task<Void, Never>?
+  private let cache: ModelContext
+  var snapshot = Snapshot()
+  var tab: Destination = .cove
+  var sheet: Sheet?
+  var alert: String?
+  var status: String?
+  var busy = false
+  var signedIn = false
+  var pending = 0
+  var uploadIssue: String?
+  var event = ""
+  var eventSerial = 0
+  private var epoch = 0
+  private var flushing = false
+  private var activeScene = true
+  private var heartbeat: Task<Void, Never>?
+  var onboarding: Bool { !onboarded || pair == nil }
+  var onboarded: Bool { didSet { UserDefaults.standard.set(onboarded, forKey: "onboarded") } }
+  var step: Int { didSet { UserDefaults.standard.set(step, forKey: "step") } }
+  var draft: Draft {
+    didSet { UserDefaults.standard.set(try? JSONEncoder().encode(draft), forKey: "draft") }
+  }
+  var inviteCode: String? { didSet { UserDefaults.standard.set(inviteCode, forKey: "inviteCode") } }
+  var preview: InvitePreview? {
+    didSet { UserDefaults.standard.set(try? JSONEncoder().encode(preview), forKey: "preview") }
+  }
+  var inviteURL: URL?
+  var requestedRoute: String?
+  var photoURLs: [String: URL] = [:]
+  private var photoDates: [String: Date] = [:]
+  var pair: Pair? { snapshot.pair }
+  var user: String? { api.session?.user.id.lowercased() }
+  var member: Member? { pair?.member(user) }
+  var partner: Member? { pair?.other(user) }
+  var species: Species { Species.load(pair?.species ?? "otter") }
+  var archive: [ArchivePhoto] { snapshot.archive ?? [] }
+  private var opened = Date()
+  init(container: ModelContainer) {
+    cache = ModelContext(container)
+    #if DEBUG && targetEnvironment(simulator)
+      if ProcessInfo.processInfo.arguments.contains("-RaftUITestFresh") && SettingsKey.local {
+        try? api.set(nil)
+        for k in ["onboarded", "step", "draft", "inviteCode", "preview"] {
+          UserDefaults.standard.removeObject(forKey: k)
+        }
+      }
+    #endif
+    let d = UserDefaults.standard
+    onboarded = d.bool(forKey: "onboarded")
+    step = d.integer(forKey: "step")
+    draft =
+      (d.data(forKey: "draft").flatMap { try? JSONDecoder().decode(Draft.self, from: $0) })
+      ?? Draft()
+    inviteCode = d.string(forKey: "inviteCode")
+    preview = d.data(forKey: "preview").flatMap {
+      try? JSONDecoder().decode(InvitePreview.self, from: $0)
+    }
+    signedIn = api.session != nil
+    if let user,
+      let record = try? cache.fetch(FetchDescriptor<CacheRecord>()).first(where: {
+        $0.owner == user
+      }),
+      let cached = try? JSONDecoder().decode(Snapshot.self, from: record.payload)
+    {
+      snapshot = cached
+    }
+    UploadQueue.shared.completed = { [weak self] key, status, data, error in
+      self?.uploadEnded(key, status, data, error)
+    }
+    UploadQueue.shared.wake()
+    countPending()
+    reachability.pathUpdateHandler = { [weak self] path in
+      if path.status == .satisfied { Task { @MainActor in await self?.flush() } }
+    }
+    reachability.start(queue: DispatchQueue(label: "raft.connectivity"))
+  }
+  func track(_ name: String, _ props: [String: Any] = [:]) {
+    let key = SettingsKey.value("POSTHOG_PROJECT_KEY")
+    guard !key.isEmpty, let url = URL(string: SettingsKey.value("POSTHOG_HOST") + "/capture/")
+    else { return }
+    let d = UserDefaults.standard
+    let anonymous = d.string(forKey: "anonAnalytics") ?? UUID().uuidString
+    d.set(anonymous, forKey: "anonAnalytics")
+    var properties = props
+    properties["distinct_id"] = user ?? anonymous
+    var req = URLRequest(url: url)
+    req.httpMethod = "POST"
+    req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    req.httpBody = try? JSONSerialization.data(withJSONObject: [
+      "api_key": key, "event": name, "properties": properties,
+    ])
+    Task { _ = try? await URLSession.shared.data(for: req) }
+  }
+  func act(_ action: @escaping @MainActor () async throws -> Void) {
+    guard !busy else { return }
+    busy = true
+    Task {
+      defer { busy = false }
+      do { try await action() } catch is CancellationError {} catch {
+        alert = error.localizedDescription
+      }
+    }
+  }
+  func trigger(_ name: String) {
+    event = name
+    eventSerial += 1
+  }
+  func apply(_ data: Snapshot) {
+    let old = pair
+    snapshot = data
+    let visible = Set((pair?.photos.map(\.id) ?? []) + archive.map(\.id))
+    if let user { PhotoCache.prune(user: user, visible: visible) }
+    if let old, old.id != data.pair?.id {
+      for f in queued() where f.lastPathComponent.contains("_" + old.id + "_") { discard(f) }
+    }
+    photoURLs = photoURLs.filter { visible.contains($0.key) }
+    photoDates = photoDates.filter { visible.contains($0.key) }
+    if let user, let blob = try? JSONEncoder().encode(data) {
+      if let record = try? cache.fetch(FetchDescriptor<CacheRecord>()).first(where: {
+        $0.owner == user
+      }) {
+        record.payload = blob
+      } else {
+        cache.insert(CacheRecord(user, blob))
+      }
+      try? cache.save()
+    }
+    if let pair {
+      if let old, old.id == pair.id {
+        if old.stage < pair.stage {
+          trigger("stageUp")
+        } else if old.togetherWeeks < pair.togetherWeeks {
+          trigger("holdPaws")
+        } else if old.members.count < pair.members.count {
+          if !onboarded && step == 14 { step = 15 }
+          trigger("joined")
+        } else if old.currentWeek?.id != pair.currentWeek?.id {
+          trigger("rollover")
+        } else if let recent = pair.photos.first, recent.id != old.photos.first?.id,
+          recent.author != user
+        {
+          trigger("partnerArrived")
+        }
+      }
+      writeWidget(pair)
+      if activeScene { stream.follow(pair.id, api: api) { [weak self] in await self?.refresh() } }
+    } else {
+      stream.stop()
+      clearWidget()
+      if old != nil {
+        resetWelcome()
+        sheet = .rest
+      }
+    }
+  }
+  func clearWidget() {
+    for url in [WidgetState.url, WidgetState.photoURL].compactMap({ $0 }) {
+      try? FileManager.default.removeItem(at: url)
+    }
+    WidgetCenter.shared.reloadAllTimelines()
+  }
+  func writeWidget(_ p: Pair) {
+    let previous = WidgetState.load()
+    let id = p.photos.first(where: { $0.author != user })?.id
+    var w = WidgetState(
+      name: p.name, species: p.species, mood: p.paid ? p.mood(at: Date()) : "waiting",
+      message: p.paid ? p.message(for: user) : "Waiting", partner: partner?.name ?? "Partner",
+      stage: p.stage, mine: member?.count ?? 0, goal: member?.goal ?? 3,
+      theirs: partner?.count ?? 0, partnerGoal: partner?.goal ?? 3, paid: p.paid, photoID: id)
+    w.measuredAt = Date()
+    w.measuredHunger = p.state.hunger
+    w.serverMood = p.state.mood
+    var comparable = w
+    comparable.measuredAt = previous?.measuredAt
+    comparable.measuredHunger = previous?.measuredHunger
+    guard
+      (try? JSONEncoder.sorted.encode(comparable)) != (try? JSONEncoder.sorted.encode(previous))
+        || (id != nil
+          && WidgetState.photoURL.map { !FileManager.default.fileExists(atPath: $0.path) } == true)
+    else { return }
+    w.write()
+    if previous?.photoID != id, let file = WidgetState.photoURL {
+      try? FileManager.default.removeItem(at: file)
+    }
+    WidgetCenter.shared.reloadAllTimelines()
+    if let id, let file = WidgetState.photoURL {
+      Task {
+        guard let url = try? await photo(id),
+          let (data, _) = try? await URLSession.shared.data(from: url),
+          let image = UIImage(data: data), WidgetState.load()?.photoID == id
+        else { return }
+        let thumb = image.preparingThumbnail(of: CGSize(width: 220, height: 220)) ?? image
+        try? thumb.jpegData(compressionQuality: 0.7)?.write(
+          to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        WidgetCenter.shared.reloadAllTimelines()
+      }
+    }
+  }
+  func photo(_ id: String) async throws -> URL {
+    if let url = photoURLs[id], let date = photoDates[id], Date().timeIntervalSince(date) < 3200 {
+      return url
+    }
+    let url = try await api.photo(id)
+    photoURLs[id] = url
+    photoDates[id] = Date()
+    return url
+  }
+  @discardableResult func command(_ op: String, _ args: [String: Any] = [:]) async throws
+    -> Snapshot
+  {
+    epoch += 1
+    let generation = epoch
+    let s = try await api.snapshot(op, args)
+    if generation == epoch {
+      epoch += 1
+      apply(s)
+    } else {
+      await refresh()
+    }
+    return s
+  }
+  func refresh() async {
+    guard signedIn else { return }
+    let e = epoch
+    do {
+      let s = try await api.snapshot()
+      if epoch == e {
+        apply(s)
+        status = nil
+      }
+    } catch let issue as AppIssue where issue.statusCode == 401 {
+      stream.stop()
+      clearWidget()
+      try? api.set(nil)
+      signedIn = false
+      snapshot = Snapshot()
+      onboarded = false
+      step = inviteCode == nil ? 11 : 4
+      status = "Sign in again to sync your cove."
+    } catch is URLError { status = "Offline · showing saved progress" } catch {
+      status = "Sync unavailable · " + error.localizedDescription
+    }
+  }
+  func scene(_ active: Bool) {
+    activeScene = active
+    heartbeat?.cancel()
+    if !active {
+      stream.stop()
+      return
+    }
+    opened = Date()
+    heartbeat = Task {
+      while !Task.isCancelled {
+        try? await Task.sleep(for: .seconds(45))
+        if !Task.isCancelled {
+          await refresh()
+          await flush()
+        }
+      }
+    }
+    Task {
+      await refresh()
+      await flush()
+      await registerToken()
+      if let code = inviteCode, preview == nil { await openInvite(code) }
+      routePending()
+    }
+  }
+  func registerToken() async {
+    if signedIn, let token = UserDefaults.standard.string(forKey: "pushToken") {
+      _ = try? await api.call("device", ["token": token, "zone": TimeZone.current.identifier])
+    }
+  }
+  func auth(_ token: String?, nonce: String?, authorizationCode: String? = nil) async throws {
+    if !signedIn {
+      try await api.authenticate(token: token, nonce: nonce)
+      if !SettingsKey.local {
+        do {
+          guard let authorizationCode else {
+            throw AppIssue("Sign in with Apple again to finish setup.")
+          }
+          let s = try await api.authorized()
+          _ = try await api.send(
+            api.request("/functions/v1/apple-grant", token: s.access_token),
+            ["code": authorizationCode])
+        } catch {
+          try? api.set(nil)
+          throw error
+        }
+      }
+      signedIn = true
+    }
+    _ = try await command(
+      "profile",
+      [
+        "name": draft.name.trimmingCharacters(in: .whitespacesAndNewlines),
+        "zone": TimeZone.current.identifier, "obstacle": draft.obstacle,
+      ])
+    if let optIn = draft.notificationOptIn {
+      _ = try await command("preferences", ["enabled": optIn])
+    }
+    if !SettingsKey.local { UIApplication.shared.registerForRemoteNotifications() }
+    if pair == nil {
+      if let code = inviteCode {
+        _ = try await command("accept-invite", ["code": code, "goal": draft.goal])
+        track("invite_accepted")
+        inviteCode = nil
+        preview = nil
+        finishOnboarding()
+        if pair?.paid == false { sheet = .paywall }
+      } else {
+        _ = try await command(
+          "create",
+          [
+            "name": draft.pet, "rock": draft.rock, "goal": draft.goal,
+            "zone": TimeZone.current.identifier,
+          ])
+        step = (pair?.paid == true || pair?.afterInvite == true) ? 13 : 12
+      }
+    } else {
+      finishOnboarding()
+    }
+    await registerToken()
+  }
+  func finishOnboarding() {
+    onboarded = true
+    step = 0
+    routePending()
+  }
+  func resetWelcome() {
+    onboarded = false
+    step = 0
+    draft = Draft()
+    inviteCode = nil
+    preview = nil
+    inviteURL = nil
+    tab = .cove
+  }
+  func invite() async throws {
+    guard let code = try await command("create-invite").code else {
+      throw AppIssue("Could not create an invitation.")
+    }
+    let host = SettingsKey.value("RAFT_LINK_HOST")
+    inviteURL = URL(
+      string: SettingsKey.local ? "raft://join/" + code : "https://" + host + "/join/" + code)
+  }
+  func openInvite(_ code: String) async {
+    guard pair == nil, code.count == 32, code.allSatisfy(\.isHexDigit) else {
+      alert = "This invitation cannot be opened in your current pair."
+      return
+    }
+    do {
+      let data = try await api.send(api.request("/functions/v1/invite-preview"), ["code": code])
+      preview = try JSONDecoder().decode(InvitePreview.self, from: data)
+      inviteCode = code
+      step = 0
+      onboarded = false
+      track("invite_opened")
+    } catch { alert = error.localizedDescription }
+  }
+  func open(_ url: URL) {
+    let parts = url.pathComponents.filter { $0 != "/" }
+    if url.scheme == "https" {
+      guard url.host == SettingsKey.value("RAFT_LINK_HOST"), parts.first == "join",
+        let code = parts.last
+      else { return }
+      Task { await openInvite(code) }
+      return
+    }
+    guard url.scheme == "raft" else { return }
+    if url.host == "join", let code = parts.last {
+      Task { await openInvite(code) }
+      return
+    }
+    requestedRoute = url.host
+    routePending()
+  }
+  func routePending() {
+    guard !onboarding, let route = requestedRoute else { return }
+    requestedRoute = nil
+    if route == "camera" { sheet = pair?.paid == true ? .camera : .paywall }
+    if route == "nudge" {
+      act {
+        _ = try await self.command("nudge")
+        self.alert = "Your nudge is on its way."
+      }
+    }
+  }
+  func signOutDeleted() {
+    stream.stop()
+    UploadQueue.shared.cancel()
+    clearWidget()
+    if let user { PhotoCache.prune(user: user, visible: []) }
+    for file in queued() { try? FileManager.default.removeItem(at: file) }
+    try? cache.delete(model: CacheRecord.self)
+    try? cache.save()
+    try? api.set(nil)
+    signedIn = false
+    snapshot = Snapshot()
+    photoURLs = [:]
+    photoDates = [:]
+    resetWelcome()
+    sheet = nil
+  }
+  func queued() -> [URL] {
+    guard let user else { return [] }
+    return
+      ((try? FileManager.default.contentsOfDirectory(
+        at: UploadQueue.directory, includingPropertiesForKeys: nil)) ?? []).filter {
+        $0.lastPathComponent.hasPrefix(user + "_") && $0.pathExtension == "json"
+      }
+  }
+  func discard(_ file: URL) {
+    UploadQueue.shared.cancel(key: file.lastPathComponent)
+    try? FileManager.default.removeItem(at: file)
+    countPending()
+  }
+  func countPending() { pending = queued().count }
+  func submit(jpeg: Data, caption: String, date: Date, catchup: Bool) throws {
+    guard let user, let p = pair, p.paid else { throw AppIssue("An active pair plan is required.") }
+    let id = UUID().uuidString.lowercased()
+    let body: [String: Any] = [
+      "pairID": p.id, "id": id, "capturedAt": Wire.stamp(date), "zone": TimeZone.current.identifier,
+      "caption": caption, "catchup": catchup, "jpeg": jpeg.base64EncodedString(),
+    ]
+    let url = UploadQueue.directory.appendingPathComponent(user + "_" + p.id + "_" + id + ".json")
+    try JSONSerialization.data(withJSONObject: body).write(
+      to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    lastCapture = UIImage(data: jpeg)?.preparingThumbnail(of: CGSize(width: 220, height: 220))
+    captureSerial += 1
+    countPending()
+    track("checkin_queued", ["seconds_from_open": Int(Date().timeIntervalSince(opened))])
+    sheet = nil
+    tab = .cove
+    trigger("shutter")
+    Task { await flush() }
+  }
+  func flush() async {
+    guard !flushing, signedIn, let pair else { return }
+    flushing = true
+    defer { flushing = false }
+    do {
+      let s = try await api.authorized()
+      let active = await UploadQueue.shared.active()
+      for file in queued()
+      where file.lastPathComponent.contains("_" + pair.id + "_")
+        && !active.contains(file.lastPathComponent)
+      {
+        let req = try api.request("/functions/v1/submit-checkin", token: s.access_token)
+        UploadQueue.shared.submit(req, file: file, key: file.lastPathComponent)
+      }
+    } catch { uploadIssue = error.localizedDescription }
+  }
+  func uploadEnded(_ key: String, _ code: Int, _ data: Data, _ error: Error?) {
+    guard let user, key.hasPrefix(user + "_") else { return }
+    if (200..<300).contains(code) {
+      retry?.cancel()
+      retryDelay = 3.0
+      try? FileManager.default.removeItem(at: UploadQueue.directory.appendingPathComponent(key))
+      uploadIssue = nil
+      if let s = try? Wire.decode(Snapshot.self, data), s.pair?.id == pair?.id {
+        trigger(s.receipt?.counted == true ? "eat" : "extra")
+        track(
+          "checkin_submitted",
+          ["counted": s.receipt?.counted == true, "late": s.receipt?.late == true])
+      }
+      Task { await refresh() }
+    } else {
+      let reply = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+      uploadIssue =
+        reply?["error"] as? String ?? error?.localizedDescription ?? "Waiting to upload."
+    }
+    countPending()
+    if pending > 0 && (code == 0 || code == 401 || code == 408 || code == 429 || code >= 500) {
+      retry?.cancel()
+      let delay = retryDelay
+      retryDelay = min(300, retryDelay * 2)
+      retry = Task {
+        try? await Task.sleep(for: .seconds(delay))
+        if !Task.isCancelled { await flush() }
+      }
+    }
+  }
+}
+extension JSONEncoder {
+  fileprivate static var sorted: JSONEncoder {
+    let e = JSONEncoder()
+    e.outputFormatting = .sortedKeys
+    return e
+  }
+}

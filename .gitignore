@@ -1,0 +1,12 @@
+.DS_Store
+.build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+Config/Local.xcconfig
+.env
+supabase/.temp/
+node_modules/
+build/
+Art/Pup/build/
+__pycache__/

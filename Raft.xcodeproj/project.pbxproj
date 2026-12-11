@@ -1,0 +1,1077 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		06F482398BA75E4496A54057 /* otter.json in Resources */ = {isa = PBXBuildFile; fileRef = F113592723113A785663476F /* otter.json */; };
+		0B3DC3213B109BA56357FBE8 /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4B7F7B0B2F75EDFDFA32F87 /* Intents.swift */; };
+		0E5A228AE2D4016214EB88B5 /* otter-1-sleepy-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = FF35A2D90E6125B113CC9EA6 /* otter-1-sleepy-ink.png */; };
+		0F4B3EAD0C568B056689A3BE /* otter-1-waiting-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = 8CF2930FFDE6628672DE2BC8 /* otter-1-waiting-ink.png */; };
+		13359B006F2CB0EC3139366C /* otter-2-waiting-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = 9B9B6BA8AB991EF45585B55F /* otter-2-waiting-ink.png */; };
+		13967EB6B73FEDB1650019C4 /* Cove.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFEDE15BECB9610CA615E42A /* Cove.swift */; };
+		154ECC7ECE8E15F5A84D8A73 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 0C9B6C2B342CA270A454E3D1 /* PrivacyInfo.xcprivacy */; };
+		184B0F9239BFBF5D333E4D10 /* otter-2-sleepy.png in Resources */ = {isa = PBXBuildFile; fileRef = D18A8F8CA0F8065A23E87F80 /* otter-2-sleepy.png */; };
+		185C194F878FA1FF8FF73569 /* otter-1-hungry.png in Resources */ = {isa = PBXBuildFile; fileRef = 2D9921B9A181736D936AC489 /* otter-1-hungry.png */; };
+		1955A83C878D4EB4A1DA9834 /* RaftTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99EAE4EF9DB66C7B2B2A36A6 /* RaftTests.swift */; };
+		1A7693C18F06E4964D8543C1 /* UploadQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E07DD5BA11EBA6E08FBA34 /* UploadQueue.swift */; };
+		1E201BD35E0F32BDBB107452 /* Glyph.swift in Sources */ = {isa = PBXBuildFile; fileRef = A94179A5A536FDBBDF105AB7 /* Glyph.swift */; };
+		211EFFF478A8FB4D0A53E4C8 /* Realtime.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4B6F20002FBDEA9D75BAB95 /* Realtime.swift */; };
+		2538B3FE2083D4712F93F73E /* otter-2-paused.png in Resources */ = {isa = PBXBuildFile; fileRef = A6F4B102FFE2B28A88D6B712 /* otter-2-paused.png */; };
+		284142A021EF956C825C8C7D /* otter-2-sleepy-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = 9730AE53E7DE2E54DE2C96E2 /* otter-2-sleepy-ink.png */; };
+		28F0DF6E8988CD11F02F49C0 /* Domain.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E3930F67C5DC49EC650D72 /* Domain.swift */; };
+		31B64C8308BA61E50F532DA6 /* SceneSpecs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 846B6205A31BCAA5A8DB096D /* SceneSpecs.swift */; };
+		34735162F00E4F5F8913572A /* otter-1-paused.png in Resources */ = {isa = PBXBuildFile; fileRef = B90744F2F6DFA02F6A72BB5A /* otter-1-paused.png */; };
+		3557485150C63A4FCB283B91 /* otter-1-celebrating.png in Resources */ = {isa = PBXBuildFile; fileRef = 3A19A00FFD8C9783390DBAA1 /* otter-1-celebrating.png */; };
+		35EC61E378CA7B972F99A8D4 /* Network.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FFF14DAF2F175FA14D57D78 /* Network.swift */; };
+		365ABB30AF2842FD73EB0BAA /* RiveRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = 4F17C2A35BDAD327083D5DAE /* RiveRuntime */; };
+		3AD1D78D62CB83CC10FC072C /* otter-1-hungry.png in Resources */ = {isa = PBXBuildFile; fileRef = 2D9921B9A181736D936AC489 /* otter-1-hungry.png */; };
+		3C0F3E2322ADEF3243F95E23 /* otter-1-celebrating-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = 5955C4FF146545DF37C97A25 /* otter-1-celebrating-ink.png */; };
+		4249ECE1318159947109DFF8 /* otter-1-paused-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = 4AB115ED5A796D5E37F49E44 /* otter-1-paused-ink.png */; };
+		434B4E667C03A317CDA99D1A /* Domain.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E3930F67C5DC49EC650D72 /* Domain.swift */; };
+		47DA2E56DAC8B458438F683F /* otter-2-waiting.png in Resources */ = {isa = PBXBuildFile; fileRef = 6C5FD2730AFEAB8D46A2F791 /* otter-2-waiting.png */; };
+		4A66C87C288A42EDA9BA3687 /* otter-1-happy.png in Resources */ = {isa = PBXBuildFile; fileRef = ABA5BB2E0A6911602A4EEFFD /* otter-1-happy.png */; };
+		4D72614AB472A5C425E52766 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5E5AD2D58D602025215272A /* NotificationService.swift */; };
+		5135CCF13807C123756D85D7 /* otter-2-peckish-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = 7D32C68245BA8F4A79E9B9D3 /* otter-2-peckish-ink.png */; };
+		537465DA44753C9F87E33722 /* Camera.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71EC7D34F4C26F9042FD62CA /* Camera.swift */; };
+		55E47B1FB065F3DD9743E7B2 /* otter-1-hungry-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = 43153AFD7FCD5328E79D9282 /* otter-1-hungry-ink.png */; };
+		59111431D411DD456B43905B /* otter-2-celebrating.png in Resources */ = {isa = PBXBuildFile; fileRef = 19C2E59F2058171B2265AE48 /* otter-2-celebrating.png */; };
+		5A5C72C210532421F2B7D84A /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CFB033273AC45FBE3B51DDA /* Store.swift */; };
+		5ACCC3F87CDEB6BC9D28C8A7 /* Pages.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4CC68110EDE5495F734E20A /* Pages.swift */; };
+		5DC6987F60BB9390C2FED740 /* otter-2-peckish.png in Resources */ = {isa = PBXBuildFile; fileRef = A227D5D58D2E860F417ADE72 /* otter-2-peckish.png */; };
+		5FAD14B3D371974E998CD33E /* otter-1-sleepy-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = FF35A2D90E6125B113CC9EA6 /* otter-1-sleepy-ink.png */; };
+		60430BC43D1B332D4ADF0BF4 /* otter-1.riv in Resources */ = {isa = PBXBuildFile; fileRef = EE04DBC538E322B47BECA4FA /* otter-1.riv */; };
+		62E32E29EA7BAADE5AC11E1F /* otter-1-paused-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = 4AB115ED5A796D5E37F49E44 /* otter-1-paused-ink.png */; };
+		64FDB00F79E7CAEBB6616A4B /* otter-2-waiting-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = 9B9B6BA8AB991EF45585B55F /* otter-2-waiting-ink.png */; };
+		678D7566B11ADFEF3D00C50D /* otter-1-peckish-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = C60F78B5378EDE4743FFB3FF /* otter-1-peckish-ink.png */; };
+		69EA9AA48487A3D1148D412A /* otter-2-hungry.png in Resources */ = {isa = PBXBuildFile; fileRef = 65A4F4FA8E6C132E12BB278E /* otter-2-hungry.png */; };
+		6ED89AC6FAD6BCE48075F84F /* RaftNotification.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A9B40B79C5471D79F7A5B178 /* RaftNotification.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		7184138C6EBE5754A515408D /* otter-2-hungry.png in Resources */ = {isa = PBXBuildFile; fileRef = 65A4F4FA8E6C132E12BB278E /* otter-2-hungry.png */; };
+		77344B1C0021D0E6F08EFDE5 /* otter-1-peckish-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = C60F78B5378EDE4743FFB3FF /* otter-1-peckish-ink.png */; };
+		776B8B73B364C82255B8081D /* otter-2-paused.png in Resources */ = {isa = PBXBuildFile; fileRef = A6F4B102FFE2B28A88D6B712 /* otter-2-paused.png */; };
+		7CAF993D5142602E9E154512 /* otter-2-happy-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = D88A8A24447254ED3E5DEBAA /* otter-2-happy-ink.png */; };
+		811EA2A7C28757BD884FCFBC /* StageMoment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2540579854262D288C381686 /* StageMoment.swift */; };
+		83F138F20E67452060EFF183 /* otter.json in Resources */ = {isa = PBXBuildFile; fileRef = F113592723113A785663476F /* otter.json */; };
+		8401D57D8CDF115FB8BECD7A /* otter-1-celebrating.png in Resources */ = {isa = PBXBuildFile; fileRef = 3A19A00FFD8C9783390DBAA1 /* otter-1-celebrating.png */; };
+		8DDABC23C640EEE8A05DEBB4 /* otter-1-hungry-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = 43153AFD7FCD5328E79D9282 /* otter-1-hungry-ink.png */; };
+		8E6A1B3ECE17C6A632501874 /* otter-2-hungry-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = DDF473EF51DF220267B2A882 /* otter-2-hungry-ink.png */; };
+		8F5946FE4446BCC6626A5CB6 /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 349E1184022DBFE4EBF5585B /* Design.swift */; };
+		91157C6E95B3FF6D00FDA345 /* otter-2-celebrating.png in Resources */ = {isa = PBXBuildFile; fileRef = 19C2E59F2058171B2265AE48 /* otter-2-celebrating.png */; };
+		91FE7C7AA674EAE32044AC52 /* otter-2-hungry-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = DDF473EF51DF220267B2A882 /* otter-2-hungry-ink.png */; };
+		93DED39D6C8061A8720939B9 /* otter-1-paused.png in Resources */ = {isa = PBXBuildFile; fileRef = B90744F2F6DFA02F6A72BB5A /* otter-1-paused.png */; };
+		95E39F07FC086C37B2F3B5E2 /* otter-1-happy-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = 99E3078B8E1174C0396F5FEC /* otter-1-happy-ink.png */; };
+		9C4C93EA3BAB3F9664309E74 /* otter-2-happy.png in Resources */ = {isa = PBXBuildFile; fileRef = DF73E328CBAF75EEC5BA9516 /* otter-2-happy.png */; };
+		9C92EA5CB47F23BB0CB44121 /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4B7F7B0B2F75EDFDFA32F87 /* Intents.swift */; };
+		A25DEA30CD56C45EFF32BDCB /* Glyph.swift in Sources */ = {isa = PBXBuildFile; fileRef = A94179A5A536FDBBDF105AB7 /* Glyph.swift */; };
+		A3DB0CB9C1D2A23F2752A5B0 /* otter-1-waiting.png in Resources */ = {isa = PBXBuildFile; fileRef = 984C6E2774A35BF47E3FEE56 /* otter-1-waiting.png */; };
+		A82B23BB2E2374701075E71B /* otter-1-happy-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = 99E3078B8E1174C0396F5FEC /* otter-1-happy-ink.png */; };
+		AB145F8E996FFB1C2B06EDC3 /* otter-2-happy.png in Resources */ = {isa = PBXBuildFile; fileRef = DF73E328CBAF75EEC5BA9516 /* otter-2-happy.png */; };
+		B10CCC5A8E047100F8BB348C /* RaftUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57BD812E1394A5670606F7BD /* RaftUITests.swift */; };
+		B3DC4942449F17F77BD76F07 /* otter-1-waiting-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = 8CF2930FFDE6628672DE2BC8 /* otter-1-waiting-ink.png */; };
+		B68CEBEC090C792788CC7598 /* otter-1-happy.png in Resources */ = {isa = PBXBuildFile; fileRef = ABA5BB2E0A6911602A4EEFFD /* otter-1-happy.png */; };
+		BD1479BCC3009F59BC93FEA9 /* PhotoCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DEB41D00938D80AE381E707 /* PhotoCache.swift */; };
+		BDBCBD89721D3C337329C9AA /* WidgetProjection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC6809940F147EACF9CAC669 /* WidgetProjection.swift */; };
+		C64480E75352D5E53622F047 /* otter-2-paused-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = 5E8B2D1FFD068E2E3D4E1191 /* otter-2-paused-ink.png */; };
+		C974ABFD21156B7C1FECABFE /* otter-2-sleepy.png in Resources */ = {isa = PBXBuildFile; fileRef = D18A8F8CA0F8065A23E87F80 /* otter-2-sleepy.png */; };
+		CB6723E4A949F00B3A8B3ACC /* RaftApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF570D50A293A644BFC7E425 /* RaftApp.swift */; };
+		CB8749C90907242FCFBE2F8D /* otter-1-peckish.png in Resources */ = {isa = PBXBuildFile; fileRef = 0F68E6B5FC1C3AA47CC8F943 /* otter-1-peckish.png */; };
+		CC12E03E0F68C92E8CA3ACDC /* RaftWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2B8F8064AE7C4B9B5E8175AC /* RaftWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		CC983E6E072331C5F70C0076 /* otter-2-happy-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = D88A8A24447254ED3E5DEBAA /* otter-2-happy-ink.png */; };
+		CE002077407692547862A91E /* Welcome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 597D286BEDC60D3B98403259 /* Welcome.swift */; };
+		CF55241EBF0A5A46BA102292 /* Moments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F3F5E446762338CB066BDC1 /* Moments.swift */; };
+		D076066683448CAC1B39F2D9 /* otter-2-sleepy-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = 9730AE53E7DE2E54DE2C96E2 /* otter-2-sleepy-ink.png */; };
+		D6AA80E470C4A379F74D24BF /* otter-1-celebrating-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = 5955C4FF146545DF37C97A25 /* otter-1-celebrating-ink.png */; };
+		D6D1124A17038C4F5EC1ED65 /* otter-2-waiting.png in Resources */ = {isa = PBXBuildFile; fileRef = 6C5FD2730AFEAB8D46A2F791 /* otter-2-waiting.png */; };
+		DD24BBF1058698F96B538785 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = 6CA7842A3759224DE67BCCCF /* RevenueCat */; };
+		DDA4714C73777F0E6DE4DEFA /* otter-2-peckish.png in Resources */ = {isa = PBXBuildFile; fileRef = A227D5D58D2E860F417ADE72 /* otter-2-peckish.png */; };
+		E18838FD6C548B7236FA5BB3 /* WidgetProjection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC6809940F147EACF9CAC669 /* WidgetProjection.swift */; };
+		E1BAAA0A58E3D7CC76CA2010 /* DeferredInvite.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9165B34EEFE373F8474984FE /* DeferredInvite.swift */; };
+		E28AA2B41ED84792AF6A7FD4 /* otter-1-sleepy.png in Resources */ = {isa = PBXBuildFile; fileRef = C42520527DD9BF1032597E17 /* otter-1-sleepy.png */; };
+		E3C349202EE5D1DA5E0FC1B7 /* otter-1-waiting.png in Resources */ = {isa = PBXBuildFile; fileRef = 984C6E2774A35BF47E3FEE56 /* otter-1-waiting.png */; };
+		E9FA9EE62F621918AB582D66 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 805638DBEA967DE283114696 /* Assets.xcassets */; };
+		ECC10C9AA23CA66066476696 /* otter-2-celebrating-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = A63DE59B3E4BB487AFF0C1D4 /* otter-2-celebrating-ink.png */; };
+		F5C12B5227E5DA4E5A5185F5 /* otter-1-sleepy.png in Resources */ = {isa = PBXBuildFile; fileRef = C42520527DD9BF1032597E17 /* otter-1-sleepy.png */; };
+		F6036B5956A5D0828BBC4D6C /* otter-2-peckish-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = 7D32C68245BA8F4A79E9B9D3 /* otter-2-peckish-ink.png */; };
+		F813D74E3C5E9C12B354541A /* otter-2.riv in Resources */ = {isa = PBXBuildFile; fileRef = 427F1E1F2D9A62432BF3CBB4 /* otter-2.riv */; };
+		F84036916B66763FF2065404 /* otter-2-paused-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = 5E8B2D1FFD068E2E3D4E1191 /* otter-2-paused-ink.png */; };
+		F8AF4C1A7AEE7958BE443F6A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 0C9B6C2B342CA270A454E3D1 /* PrivacyInfo.xcprivacy */; };
+		F8DCFE69C90508D9395B3B90 /* otter-2-celebrating-ink.png in Resources */ = {isa = PBXBuildFile; fileRef = A63DE59B3E4BB487AFF0C1D4 /* otter-2-celebrating-ink.png */; };
+		FCFC06E51CABEC35EACDA5E0 /* otter-1-peckish.png in Resources */ = {isa = PBXBuildFile; fileRef = 0F68E6B5FC1C3AA47CC8F943 /* otter-1-peckish.png */; };
+		FE2AB71ABFECD815CF845B8D /* RaftWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84507040FC6F24EFE2412323 /* RaftWidgets.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		2385238C3014F9B0813EC43C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 427A5B13B2406689FA693DA4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C80453627EDF63C41786B76B;
+			remoteInfo = RaftNotification;
+		};
+		98ACAD899B11425A70B98DFC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 427A5B13B2406689FA693DA4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 63D4CE74A8E3BEAE776BF257;
+			remoteInfo = Raft;
+		};
+		D756628FD9C896EEE9170043 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 427A5B13B2406689FA693DA4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 63D4CE74A8E3BEAE776BF257;
+			remoteInfo = Raft;
+		};
+		F0D0EC7E24D98A4452055439 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 427A5B13B2406689FA693DA4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EFF4501901E042347265717C;
+			remoteInfo = RaftWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		14C56A289037EA0FE8D9FF17 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				CC12E03E0F68C92E8CA3ACDC /* RaftWidgets.appex in Embed Foundation Extensions */,
+				6ED89AC6FAD6BCE48075F84F /* RaftNotification.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0C9B6C2B342CA270A454E3D1 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		0F68E6B5FC1C3AA47CC8F943 /* otter-1-peckish.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-1-peckish.png"; sourceTree = "<group>"; };
+		19C2E59F2058171B2265AE48 /* otter-2-celebrating.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-2-celebrating.png"; sourceTree = "<group>"; };
+		24B4BA247D787A60DA69C40E /* Raft.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Raft.xcconfig; sourceTree = "<group>"; };
+		2540579854262D288C381686 /* StageMoment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StageMoment.swift; sourceTree = "<group>"; };
+		2B8F8064AE7C4B9B5E8175AC /* RaftWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = RaftWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		2D9921B9A181736D936AC489 /* otter-1-hungry.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-1-hungry.png"; sourceTree = "<group>"; };
+		349E1184022DBFE4EBF5585B /* Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Design.swift; sourceTree = "<group>"; };
+		3A19A00FFD8C9783390DBAA1 /* otter-1-celebrating.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-1-celebrating.png"; sourceTree = "<group>"; };
+		3DEB41D00938D80AE381E707 /* PhotoCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCache.swift; sourceTree = "<group>"; };
+		3F3F5E446762338CB066BDC1 /* Moments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Moments.swift; sourceTree = "<group>"; };
+		427F1E1F2D9A62432BF3CBB4 /* otter-2.riv */ = {isa = PBXFileReference; path = "otter-2.riv"; sourceTree = "<group>"; };
+		43153AFD7FCD5328E79D9282 /* otter-1-hungry-ink.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-1-hungry-ink.png"; sourceTree = "<group>"; };
+		4AB115ED5A796D5E37F49E44 /* otter-1-paused-ink.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-1-paused-ink.png"; sourceTree = "<group>"; };
+		4CFB033273AC45FBE3B51DDA /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		53D0E222583A088BF862FB82 /* RaftUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = RaftUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		57BD812E1394A5670606F7BD /* RaftUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaftUITests.swift; sourceTree = "<group>"; };
+		57E07DD5BA11EBA6E08FBA34 /* UploadQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadQueue.swift; sourceTree = "<group>"; };
+		5955C4FF146545DF37C97A25 /* otter-1-celebrating-ink.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-1-celebrating-ink.png"; sourceTree = "<group>"; };
+		597D286BEDC60D3B98403259 /* Welcome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Welcome.swift; sourceTree = "<group>"; };
+		5E8B2D1FFD068E2E3D4E1191 /* otter-2-paused-ink.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-2-paused-ink.png"; sourceTree = "<group>"; };
+		65A4F4FA8E6C132E12BB278E /* otter-2-hungry.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-2-hungry.png"; sourceTree = "<group>"; };
+		6C5FD2730AFEAB8D46A2F791 /* otter-2-waiting.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-2-waiting.png"; sourceTree = "<group>"; };
+		71EC7D34F4C26F9042FD62CA /* Camera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Camera.swift; sourceTree = "<group>"; };
+		7D32C68245BA8F4A79E9B9D3 /* otter-2-peckish-ink.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-2-peckish-ink.png"; sourceTree = "<group>"; };
+		805638DBEA967DE283114696 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		84507040FC6F24EFE2412323 /* RaftWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaftWidgets.swift; sourceTree = "<group>"; };
+		846B6205A31BCAA5A8DB096D /* SceneSpecs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneSpecs.swift; sourceTree = "<group>"; };
+		8CF2930FFDE6628672DE2BC8 /* otter-1-waiting-ink.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-1-waiting-ink.png"; sourceTree = "<group>"; };
+		8FFF14DAF2F175FA14D57D78 /* Network.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Network.swift; sourceTree = "<group>"; };
+		9165B34EEFE373F8474984FE /* DeferredInvite.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeferredInvite.swift; sourceTree = "<group>"; };
+		9730AE53E7DE2E54DE2C96E2 /* otter-2-sleepy-ink.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-2-sleepy-ink.png"; sourceTree = "<group>"; };
+		984C6E2774A35BF47E3FEE56 /* otter-1-waiting.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-1-waiting.png"; sourceTree = "<group>"; };
+		99E3078B8E1174C0396F5FEC /* otter-1-happy-ink.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-1-happy-ink.png"; sourceTree = "<group>"; };
+		99EAE4EF9DB66C7B2B2A36A6 /* RaftTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaftTests.swift; sourceTree = "<group>"; };
+		9B9B6BA8AB991EF45585B55F /* otter-2-waiting-ink.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-2-waiting-ink.png"; sourceTree = "<group>"; };
+		A227D5D58D2E860F417ADE72 /* otter-2-peckish.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-2-peckish.png"; sourceTree = "<group>"; };
+		A4CC68110EDE5495F734E20A /* Pages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pages.swift; sourceTree = "<group>"; };
+		A63DE59B3E4BB487AFF0C1D4 /* otter-2-celebrating-ink.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-2-celebrating-ink.png"; sourceTree = "<group>"; };
+		A6F4B102FFE2B28A88D6B712 /* otter-2-paused.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-2-paused.png"; sourceTree = "<group>"; };
+		A94179A5A536FDBBDF105AB7 /* Glyph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glyph.swift; sourceTree = "<group>"; };
+		A9B40B79C5471D79F7A5B178 /* RaftNotification.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = RaftNotification.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		ABA5BB2E0A6911602A4EEFFD /* otter-1-happy.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-1-happy.png"; sourceTree = "<group>"; };
+		AC6809940F147EACF9CAC669 /* WidgetProjection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetProjection.swift; sourceTree = "<group>"; };
+		B4B7F7B0B2F75EDFDFA32F87 /* Intents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Intents.swift; sourceTree = "<group>"; };
+		B90744F2F6DFA02F6A72BB5A /* otter-1-paused.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-1-paused.png"; sourceTree = "<group>"; };
+		BF62E3E6497106DA12FBF7B5 /* Raft.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Raft.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C42520527DD9BF1032597E17 /* otter-1-sleepy.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-1-sleepy.png"; sourceTree = "<group>"; };
+		C60F78B5378EDE4743FFB3FF /* otter-1-peckish-ink.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-1-peckish-ink.png"; sourceTree = "<group>"; };
+		D0DFE8CB228DDF0A5BB46D96 /* RaftTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = RaftTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D18A8F8CA0F8065A23E87F80 /* otter-2-sleepy.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-2-sleepy.png"; sourceTree = "<group>"; };
+		D4B6F20002FBDEA9D75BAB95 /* Realtime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Realtime.swift; sourceTree = "<group>"; };
+		D88A8A24447254ED3E5DEBAA /* otter-2-happy-ink.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-2-happy-ink.png"; sourceTree = "<group>"; };
+		D9E3930F67C5DC49EC650D72 /* Domain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Domain.swift; sourceTree = "<group>"; };
+		DDF473EF51DF220267B2A882 /* otter-2-hungry-ink.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-2-hungry-ink.png"; sourceTree = "<group>"; };
+		DF570D50A293A644BFC7E425 /* RaftApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaftApp.swift; sourceTree = "<group>"; };
+		DF73E328CBAF75EEC5BA9516 /* otter-2-happy.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-2-happy.png"; sourceTree = "<group>"; };
+		EE04DBC538E322B47BECA4FA /* otter-1.riv */ = {isa = PBXFileReference; path = "otter-1.riv"; sourceTree = "<group>"; };
+		EFEDE15BECB9610CA615E42A /* Cove.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Cove.swift; sourceTree = "<group>"; };
+		F113592723113A785663476F /* otter.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = otter.json; sourceTree = "<group>"; };
+		F5E5AD2D58D602025215272A /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
+		FF35A2D90E6125B113CC9EA6 /* otter-1-sleepy-ink.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "otter-1-sleepy-ink.png"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F769B844CA6003D1F31546F9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				365ABB30AF2842FD73EB0BAA /* RiveRuntime in Frameworks */,
+				DD24BBF1058698F96B538785 /* RevenueCat in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		26F5B0D738131E75B6EFAE14 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				805638DBEA967DE283114696 /* Assets.xcassets */,
+				71EC7D34F4C26F9042FD62CA /* Camera.swift */,
+				EFEDE15BECB9610CA615E42A /* Cove.swift */,
+				9165B34EEFE373F8474984FE /* DeferredInvite.swift */,
+				349E1184022DBFE4EBF5585B /* Design.swift */,
+				3F3F5E446762338CB066BDC1 /* Moments.swift */,
+				8FFF14DAF2F175FA14D57D78 /* Network.swift */,
+				A4CC68110EDE5495F734E20A /* Pages.swift */,
+				3DEB41D00938D80AE381E707 /* PhotoCache.swift */,
+				DF570D50A293A644BFC7E425 /* RaftApp.swift */,
+				D4B6F20002FBDEA9D75BAB95 /* Realtime.swift */,
+				846B6205A31BCAA5A8DB096D /* SceneSpecs.swift */,
+				2540579854262D288C381686 /* StageMoment.swift */,
+				4CFB033273AC45FBE3B51DDA /* Store.swift */,
+				57E07DD5BA11EBA6E08FBA34 /* UploadQueue.swift */,
+				597D286BEDC60D3B98403259 /* Welcome.swift */,
+				8609ED312C3FABA85407E847 /* Resources */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		2BB1181C61B169393D8C5C5D /* UnitTests */ = {
+			isa = PBXGroup;
+			children = (
+				99EAE4EF9DB66C7B2B2A36A6 /* RaftTests.swift */,
+			);
+			path = UnitTests;
+			sourceTree = "<group>";
+		};
+		4A5D81CDB159664BB436416F /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				0C9B6C2B342CA270A454E3D1 /* PrivacyInfo.xcprivacy */,
+				24B4BA247D787A60DA69C40E /* Raft.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		76FE85FAFB3E8E5C08F6A4A9 /* Stills */ = {
+			isa = PBXGroup;
+			children = (
+				5955C4FF146545DF37C97A25 /* otter-1-celebrating-ink.png */,
+				3A19A00FFD8C9783390DBAA1 /* otter-1-celebrating.png */,
+				99E3078B8E1174C0396F5FEC /* otter-1-happy-ink.png */,
+				ABA5BB2E0A6911602A4EEFFD /* otter-1-happy.png */,
+				43153AFD7FCD5328E79D9282 /* otter-1-hungry-ink.png */,
+				2D9921B9A181736D936AC489 /* otter-1-hungry.png */,
+				4AB115ED5A796D5E37F49E44 /* otter-1-paused-ink.png */,
+				B90744F2F6DFA02F6A72BB5A /* otter-1-paused.png */,
+				C60F78B5378EDE4743FFB3FF /* otter-1-peckish-ink.png */,
+				0F68E6B5FC1C3AA47CC8F943 /* otter-1-peckish.png */,
+				FF35A2D90E6125B113CC9EA6 /* otter-1-sleepy-ink.png */,
+				C42520527DD9BF1032597E17 /* otter-1-sleepy.png */,
+				8CF2930FFDE6628672DE2BC8 /* otter-1-waiting-ink.png */,
+				984C6E2774A35BF47E3FEE56 /* otter-1-waiting.png */,
+				A63DE59B3E4BB487AFF0C1D4 /* otter-2-celebrating-ink.png */,
+				19C2E59F2058171B2265AE48 /* otter-2-celebrating.png */,
+				D88A8A24447254ED3E5DEBAA /* otter-2-happy-ink.png */,
+				DF73E328CBAF75EEC5BA9516 /* otter-2-happy.png */,
+				DDF473EF51DF220267B2A882 /* otter-2-hungry-ink.png */,
+				65A4F4FA8E6C132E12BB278E /* otter-2-hungry.png */,
+				5E8B2D1FFD068E2E3D4E1191 /* otter-2-paused-ink.png */,
+				A6F4B102FFE2B28A88D6B712 /* otter-2-paused.png */,
+				7D32C68245BA8F4A79E9B9D3 /* otter-2-peckish-ink.png */,
+				A227D5D58D2E860F417ADE72 /* otter-2-peckish.png */,
+				9730AE53E7DE2E54DE2C96E2 /* otter-2-sleepy-ink.png */,
+				D18A8F8CA0F8065A23E87F80 /* otter-2-sleepy.png */,
+				9B9B6BA8AB991EF45585B55F /* otter-2-waiting-ink.png */,
+				6C5FD2730AFEAB8D46A2F791 /* otter-2-waiting.png */,
+			);
+			path = Stills;
+			sourceTree = "<group>";
+		};
+		8609ED312C3FABA85407E847 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				EE04DBC538E322B47BECA4FA /* otter-1.riv */,
+				427F1E1F2D9A62432BF3CBB4 /* otter-2.riv */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		BB512F5B91E0B5AA02BB2295 = {
+			isa = PBXGroup;
+			children = (
+				26F5B0D738131E75B6EFAE14 /* App */,
+				4A5D81CDB159664BB436416F /* Config */,
+				DA9DC54228D2FB78F568F573 /* NotificationService */,
+				F6448620D0E31198C671732A /* Shared */,
+				C4CF4DE2E812222405BFAC8C /* Tests */,
+				2BB1181C61B169393D8C5C5D /* UnitTests */,
+				C865DB6DA17F1A945F965592 /* Widgets */,
+				D82C098CAD81383B6859C9AA /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C4CF4DE2E812222405BFAC8C /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				57BD812E1394A5670606F7BD /* RaftUITests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		C865DB6DA17F1A945F965592 /* Widgets */ = {
+			isa = PBXGroup;
+			children = (
+				84507040FC6F24EFE2412323 /* RaftWidgets.swift */,
+			);
+			path = Widgets;
+			sourceTree = "<group>";
+		};
+		D82C098CAD81383B6859C9AA /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BF62E3E6497106DA12FBF7B5 /* Raft.app */,
+				A9B40B79C5471D79F7A5B178 /* RaftNotification.appex */,
+				D0DFE8CB228DDF0A5BB46D96 /* RaftTests.xctest */,
+				53D0E222583A088BF862FB82 /* RaftUITests.xctest */,
+				2B8F8064AE7C4B9B5E8175AC /* RaftWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		DA9DC54228D2FB78F568F573 /* NotificationService */ = {
+			isa = PBXGroup;
+			children = (
+				F5E5AD2D58D602025215272A /* NotificationService.swift */,
+			);
+			path = NotificationService;
+			sourceTree = "<group>";
+		};
+		F6448620D0E31198C671732A /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				D9E3930F67C5DC49EC650D72 /* Domain.swift */,
+				A94179A5A536FDBBDF105AB7 /* Glyph.swift */,
+				B4B7F7B0B2F75EDFDFA32F87 /* Intents.swift */,
+				F113592723113A785663476F /* otter.json */,
+				AC6809940F147EACF9CAC669 /* WidgetProjection.swift */,
+				76FE85FAFB3E8E5C08F6A4A9 /* Stills */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		63D4CE74A8E3BEAE776BF257 /* Raft */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CE7FF229B5B4912298BA8D49 /* Build configuration list for PBXNativeTarget "Raft" */;
+			buildPhases = (
+				F60D0D9FA536ABE4402A3D3D /* Sources */,
+				83803D7BE53292815A22AFB2 /* Resources */,
+				F769B844CA6003D1F31546F9 /* Frameworks */,
+				14C56A289037EA0FE8D9FF17 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B7DCBD6873D38465EF78B5E0 /* PBXTargetDependency */,
+				375332D1DC720BF375EEBBBA /* PBXTargetDependency */,
+			);
+			name = Raft;
+			packageProductDependencies = (
+				4F17C2A35BDAD327083D5DAE /* RiveRuntime */,
+				6CA7842A3759224DE67BCCCF /* RevenueCat */,
+			);
+			productName = Raft;
+			productReference = BF62E3E6497106DA12FBF7B5 /* Raft.app */;
+			productType = "com.apple.product-type.application";
+		};
+		7900E3B9335C6A1308064976 /* RaftTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D42342B2C3A84F62F854A7B0 /* Build configuration list for PBXNativeTarget "RaftTests" */;
+			buildPhases = (
+				3FF75CAA62C6C1806CA44515 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E572D0FE4A39823B10DD2803 /* PBXTargetDependency */,
+			);
+			name = RaftTests;
+			packageProductDependencies = (
+			);
+			productName = RaftTests;
+			productReference = D0DFE8CB228DDF0A5BB46D96 /* RaftTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		7C983582E8026594EA4E80A6 /* RaftUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B216AE1C142D9BD78CC27057 /* Build configuration list for PBXNativeTarget "RaftUITests" */;
+			buildPhases = (
+				5EFFF18B5AAF91081D2F50D1 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E1B49F4E13010973A493AF94 /* PBXTargetDependency */,
+			);
+			name = RaftUITests;
+			packageProductDependencies = (
+			);
+			productName = RaftUITests;
+			productReference = 53D0E222583A088BF862FB82 /* RaftUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		C80453627EDF63C41786B76B /* RaftNotification */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 66CEDF7C11B555F6D4F253CE /* Build configuration list for PBXNativeTarget "RaftNotification" */;
+			buildPhases = (
+				BB7E349DD4B6138660E53C88 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RaftNotification;
+			packageProductDependencies = (
+			);
+			productName = RaftNotification;
+			productReference = A9B40B79C5471D79F7A5B178 /* RaftNotification.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		EFF4501901E042347265717C /* RaftWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3253B66E3FEA6ECA795142BB /* Build configuration list for PBXNativeTarget "RaftWidgets" */;
+			buildPhases = (
+				2C7C17CB1D79EAE19B275EC1 /* Sources */,
+				93E29A41F90A539C194B3F4F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RaftWidgets;
+			packageProductDependencies = (
+			);
+			productName = RaftWidgets;
+			productReference = 2B8F8064AE7C4B9B5E8175AC /* RaftWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		427A5B13B2406689FA693DA4 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					7C983582E8026594EA4E80A6 = {
+						TestTargetID = 63D4CE74A8E3BEAE776BF257;
+					};
+				};
+			};
+			buildConfigurationList = B2363FB4F9D4EA5B37AF1642 /* Build configuration list for PBXProject "Raft" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = BB512F5B91E0B5AA02BB2295;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				11BB72BD732A58CF6B5F0D7F /* XCRemoteSwiftPackageReference "purchases-ios-spm" */,
+				30125717C77025AD63EEBB05 /* XCRemoteSwiftPackageReference "rive-ios" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = D82C098CAD81383B6859C9AA /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				63D4CE74A8E3BEAE776BF257 /* Raft */,
+				EFF4501901E042347265717C /* RaftWidgets */,
+				C80453627EDF63C41786B76B /* RaftNotification */,
+				7900E3B9335C6A1308064976 /* RaftTests */,
+				7C983582E8026594EA4E80A6 /* RaftUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		83803D7BE53292815A22AFB2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E9FA9EE62F621918AB582D66 /* Assets.xcassets in Resources */,
+				F8AF4C1A7AEE7958BE443F6A /* PrivacyInfo.xcprivacy in Resources */,
+				D6AA80E470C4A379F74D24BF /* otter-1-celebrating-ink.png in Resources */,
+				8401D57D8CDF115FB8BECD7A /* otter-1-celebrating.png in Resources */,
+				A82B23BB2E2374701075E71B /* otter-1-happy-ink.png in Resources */,
+				4A66C87C288A42EDA9BA3687 /* otter-1-happy.png in Resources */,
+				8DDABC23C640EEE8A05DEBB4 /* otter-1-hungry-ink.png in Resources */,
+				3AD1D78D62CB83CC10FC072C /* otter-1-hungry.png in Resources */,
+				4249ECE1318159947109DFF8 /* otter-1-paused-ink.png in Resources */,
+				93DED39D6C8061A8720939B9 /* otter-1-paused.png in Resources */,
+				77344B1C0021D0E6F08EFDE5 /* otter-1-peckish-ink.png in Resources */,
+				CB8749C90907242FCFBE2F8D /* otter-1-peckish.png in Resources */,
+				0E5A228AE2D4016214EB88B5 /* otter-1-sleepy-ink.png in Resources */,
+				F5C12B5227E5DA4E5A5185F5 /* otter-1-sleepy.png in Resources */,
+				0F4B3EAD0C568B056689A3BE /* otter-1-waiting-ink.png in Resources */,
+				E3C349202EE5D1DA5E0FC1B7 /* otter-1-waiting.png in Resources */,
+				60430BC43D1B332D4ADF0BF4 /* otter-1.riv in Resources */,
+				ECC10C9AA23CA66066476696 /* otter-2-celebrating-ink.png in Resources */,
+				91157C6E95B3FF6D00FDA345 /* otter-2-celebrating.png in Resources */,
+				CC983E6E072331C5F70C0076 /* otter-2-happy-ink.png in Resources */,
+				9C4C93EA3BAB3F9664309E74 /* otter-2-happy.png in Resources */,
+				8E6A1B3ECE17C6A632501874 /* otter-2-hungry-ink.png in Resources */,
+				69EA9AA48487A3D1148D412A /* otter-2-hungry.png in Resources */,
+				F84036916B66763FF2065404 /* otter-2-paused-ink.png in Resources */,
+				2538B3FE2083D4712F93F73E /* otter-2-paused.png in Resources */,
+				F6036B5956A5D0828BBC4D6C /* otter-2-peckish-ink.png in Resources */,
+				DDA4714C73777F0E6DE4DEFA /* otter-2-peckish.png in Resources */,
+				D076066683448CAC1B39F2D9 /* otter-2-sleepy-ink.png in Resources */,
+				184B0F9239BFBF5D333E4D10 /* otter-2-sleepy.png in Resources */,
+				64FDB00F79E7CAEBB6616A4B /* otter-2-waiting-ink.png in Resources */,
+				47DA2E56DAC8B458438F683F /* otter-2-waiting.png in Resources */,
+				F813D74E3C5E9C12B354541A /* otter-2.riv in Resources */,
+				83F138F20E67452060EFF183 /* otter.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		93E29A41F90A539C194B3F4F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				154ECC7ECE8E15F5A84D8A73 /* PrivacyInfo.xcprivacy in Resources */,
+				3C0F3E2322ADEF3243F95E23 /* otter-1-celebrating-ink.png in Resources */,
+				3557485150C63A4FCB283B91 /* otter-1-celebrating.png in Resources */,
+				95E39F07FC086C37B2F3B5E2 /* otter-1-happy-ink.png in Resources */,
+				B68CEBEC090C792788CC7598 /* otter-1-happy.png in Resources */,
+				55E47B1FB065F3DD9743E7B2 /* otter-1-hungry-ink.png in Resources */,
+				185C194F878FA1FF8FF73569 /* otter-1-hungry.png in Resources */,
+				62E32E29EA7BAADE5AC11E1F /* otter-1-paused-ink.png in Resources */,
+				34735162F00E4F5F8913572A /* otter-1-paused.png in Resources */,
+				678D7566B11ADFEF3D00C50D /* otter-1-peckish-ink.png in Resources */,
+				FCFC06E51CABEC35EACDA5E0 /* otter-1-peckish.png in Resources */,
+				5FAD14B3D371974E998CD33E /* otter-1-sleepy-ink.png in Resources */,
+				E28AA2B41ED84792AF6A7FD4 /* otter-1-sleepy.png in Resources */,
+				B3DC4942449F17F77BD76F07 /* otter-1-waiting-ink.png in Resources */,
+				A3DB0CB9C1D2A23F2752A5B0 /* otter-1-waiting.png in Resources */,
+				F8DCFE69C90508D9395B3B90 /* otter-2-celebrating-ink.png in Resources */,
+				59111431D411DD456B43905B /* otter-2-celebrating.png in Resources */,
+				7CAF993D5142602E9E154512 /* otter-2-happy-ink.png in Resources */,
+				AB145F8E996FFB1C2B06EDC3 /* otter-2-happy.png in Resources */,
+				91FE7C7AA674EAE32044AC52 /* otter-2-hungry-ink.png in Resources */,
+				7184138C6EBE5754A515408D /* otter-2-hungry.png in Resources */,
+				C64480E75352D5E53622F047 /* otter-2-paused-ink.png in Resources */,
+				776B8B73B364C82255B8081D /* otter-2-paused.png in Resources */,
+				5135CCF13807C123756D85D7 /* otter-2-peckish-ink.png in Resources */,
+				5DC6987F60BB9390C2FED740 /* otter-2-peckish.png in Resources */,
+				284142A021EF956C825C8C7D /* otter-2-sleepy-ink.png in Resources */,
+				C974ABFD21156B7C1FECABFE /* otter-2-sleepy.png in Resources */,
+				13359B006F2CB0EC3139366C /* otter-2-waiting-ink.png in Resources */,
+				D6D1124A17038C4F5EC1ED65 /* otter-2-waiting.png in Resources */,
+				06F482398BA75E4496A54057 /* otter.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		2C7C17CB1D79EAE19B275EC1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				434B4E667C03A317CDA99D1A /* Domain.swift in Sources */,
+				A25DEA30CD56C45EFF32BDCB /* Glyph.swift in Sources */,
+				0B3DC3213B109BA56357FBE8 /* Intents.swift in Sources */,
+				FE2AB71ABFECD815CF845B8D /* RaftWidgets.swift in Sources */,
+				BDBCBD89721D3C337329C9AA /* WidgetProjection.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3FF75CAA62C6C1806CA44515 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1955A83C878D4EB4A1DA9834 /* RaftTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5EFFF18B5AAF91081D2F50D1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10CCC5A8E047100F8BB348C /* RaftUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BB7E349DD4B6138660E53C88 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4D72614AB472A5C425E52766 /* NotificationService.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F60D0D9FA536ABE4402A3D3D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				537465DA44753C9F87E33722 /* Camera.swift in Sources */,
+				13967EB6B73FEDB1650019C4 /* Cove.swift in Sources */,
+				E1BAAA0A58E3D7CC76CA2010 /* DeferredInvite.swift in Sources */,
+				8F5946FE4446BCC6626A5CB6 /* Design.swift in Sources */,
+				28F0DF6E8988CD11F02F49C0 /* Domain.swift in Sources */,
+				1E201BD35E0F32BDBB107452 /* Glyph.swift in Sources */,
+				9C92EA5CB47F23BB0CB44121 /* Intents.swift in Sources */,
+				CF55241EBF0A5A46BA102292 /* Moments.swift in Sources */,
+				35EC61E378CA7B972F99A8D4 /* Network.swift in Sources */,
+				5ACCC3F87CDEB6BC9D28C8A7 /* Pages.swift in Sources */,
+				BD1479BCC3009F59BC93FEA9 /* PhotoCache.swift in Sources */,
+				CB6723E4A949F00B3A8B3ACC /* RaftApp.swift in Sources */,
+				211EFFF478A8FB4D0A53E4C8 /* Realtime.swift in Sources */,
+				31B64C8308BA61E50F532DA6 /* SceneSpecs.swift in Sources */,
+				811EA2A7C28757BD884FCFBC /* StageMoment.swift in Sources */,
+				5A5C72C210532421F2B7D84A /* Store.swift in Sources */,
+				1A7693C18F06E4964D8543C1 /* UploadQueue.swift in Sources */,
+				CE002077407692547862A91E /* Welcome.swift in Sources */,
+				E18838FD6C548B7236FA5BB3 /* WidgetProjection.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		375332D1DC720BF375EEBBBA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C80453627EDF63C41786B76B /* RaftNotification */;
+			targetProxy = 2385238C3014F9B0813EC43C /* PBXContainerItemProxy */;
+		};
+		B7DCBD6873D38465EF78B5E0 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EFF4501901E042347265717C /* RaftWidgets */;
+			targetProxy = F0D0EC7E24D98A4452055439 /* PBXContainerItemProxy */;
+		};
+		E1B49F4E13010973A493AF94 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 63D4CE74A8E3BEAE776BF257 /* Raft */;
+			targetProxy = 98ACAD899B11425A70B98DFC /* PBXContainerItemProxy */;
+		};
+		E572D0FE4A39823B10DD2803 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 63D4CE74A8E3BEAE776BF257 /* Raft */;
+			targetProxy = D756628FD9C896EEE9170043 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		166519D1FD601576B6534DB0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RAFT_APP_ID).tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Raft.app/Raft";
+			};
+			name = Release;
+		};
+		25A24B2CF0ABA3BF4DB34FE0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/Group.entitlements;
+				INFOPLIST_FILE = Config/Widgets.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RAFT_APP_ID).widgets";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		451284E3BE828F7317BF34DF /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 24B4BA247D787A60DA69C40E /* Raft.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				RAFT_APS_ENV = production;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		626042EDAF01D8DB7D05CC86 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/App.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Config/App.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RAFT_APP_ID)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		8FF3D91EA9C51BD9F392AB0F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = Config/Notification.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RAFT_APP_ID).notifications";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		91A17D65BEC68E37CD75030B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RAFT_APP_ID).uitests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Raft;
+			};
+			name = Release;
+		};
+		98C742012DACEEA666A708F1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/Group.entitlements;
+				INFOPLIST_FILE = Config/Widgets.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RAFT_APP_ID).widgets";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		9FF7A515463738B6D4EFF8EF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = Config/Notification.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RAFT_APP_ID).notifications";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		B98EEE427414120D8986489F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RAFT_APP_ID).tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Raft.app/Raft";
+			};
+			name = Debug;
+		};
+		BB7E5052E56315CF3043EE83 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 24B4BA247D787A60DA69C40E /* Raft.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				RAFT_APS_ENV = development;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		DEE08D0F9F6AB9BCB75B93A8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/App.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Config/App.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RAFT_APP_ID)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		F93F93C8A558ACB3BB368B8C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RAFT_APP_ID).uitests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Raft;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3253B66E3FEA6ECA795142BB /* Build configuration list for PBXNativeTarget "RaftWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				98C742012DACEEA666A708F1 /* Debug */,
+				25A24B2CF0ABA3BF4DB34FE0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		66CEDF7C11B555F6D4F253CE /* Build configuration list for PBXNativeTarget "RaftNotification" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9FF7A515463738B6D4EFF8EF /* Debug */,
+				8FF3D91EA9C51BD9F392AB0F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B216AE1C142D9BD78CC27057 /* Build configuration list for PBXNativeTarget "RaftUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F93F93C8A558ACB3BB368B8C /* Debug */,
+				91A17D65BEC68E37CD75030B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B2363FB4F9D4EA5B37AF1642 /* Build configuration list for PBXProject "Raft" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BB7E5052E56315CF3043EE83 /* Debug */,
+				451284E3BE828F7317BF34DF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CE7FF229B5B4912298BA8D49 /* Build configuration list for PBXNativeTarget "Raft" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DEE08D0F9F6AB9BCB75B93A8 /* Debug */,
+				626042EDAF01D8DB7D05CC86 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D42342B2C3A84F62F854A7B0 /* Build configuration list for PBXNativeTarget "RaftTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B98EEE427414120D8986489F /* Debug */,
+				166519D1FD601576B6534DB0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		11BB72BD732A58CF6B5F0D7F /* XCRemoteSwiftPackageReference "purchases-ios-spm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/RevenueCat/purchases-ios-spm.git";
+			requirement = {
+				kind = exactVersion;
+				version = 5.108.0;
+			};
+		};
+		30125717C77025AD63EEBB05 /* XCRemoteSwiftPackageReference "rive-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/rive-app/rive-ios.git";
+			requirement = {
+				kind = exactVersion;
+				version = 6.32.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		4F17C2A35BDAD327083D5DAE /* RiveRuntime */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 30125717C77025AD63EEBB05 /* XCRemoteSwiftPackageReference "rive-ios" */;
+			productName = RiveRuntime;
+		};
+		6CA7842A3759224DE67BCCCF /* RevenueCat */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 11BB72BD732A58CF6B5F0D7F /* XCRemoteSwiftPackageReference "purchases-ios-spm" */;
+			productName = RevenueCat;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 427A5B13B2406689FA693DA4 /* Project object */;
+}

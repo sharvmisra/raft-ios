@@ -1,0 +1,24 @@
+{
+  "originHash" : "0574082c2bae07c14e105daf7a196b3b3196475e48b339c15a2da1a92500472b",
+  "pins" : [
+    {
+      "identity" : "purchases-ios-spm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/RevenueCat/purchases-ios-spm.git",
+      "state" : {
+        "revision" : "9d6421b650561727808154ebe90082028690ec56",
+        "version" : "5.108.0"
+      }
+    },
+    {
+      "identity" : "rive-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/rive-app/rive-ios.git",
+      "state" : {
+        "revision" : "964cdee02262651f991a5bd21703f546d804e393",
+        "version" : "6.32.0"
+      }
+    }
+  ],
+  "version" : 3
+}

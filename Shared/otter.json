@@ -1,0 +1,25 @@
+{
+  "id": "otter",
+  "home": "Cove",
+  "food": "fish",
+  "keepsake": "rock",
+  "assetPrefix": "otter",
+  "stages": [
+    "Pup",
+    "Paddler",
+    "Diver",
+    "Grown otter",
+    "Elder"
+  ],
+  "rocks": [
+    "Pebble",
+    "Sea glass",
+    "Moonstone"
+  ],
+  "copy": {
+    "meet": "Meet your pup.",
+    "nameTitle": "Give your pup\na name.",
+    "origin": "Sea otters sleep holding paws so the tide can’t pull them apart.",
+    "keepsakeStory": "Sea otters keep a favourite stone under one arm."
+  }
+}

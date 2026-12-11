@@ -1,0 +1,9 @@
+RAFT_APP_ID = app.raft.pair
+RAFT_APP_GROUP = group.$(RAFT_APP_ID)
+RAFT_LINK_HOST = raft.example
+SUPABASE_URL =
+SUPABASE_ANON_KEY =
+REVENUECAT_PUBLIC_KEY =
+POSTHOG_PROJECT_KEY =
+POSTHOG_HOST = https:/$()/us.i.posthog.com
+#include? "Local.xcconfig"

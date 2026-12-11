@@ -1,0 +1,71 @@
+-- All fixtures roll back. Run on a migrated local Supabase or the loopback database.
+begin;
+create function pg_temp.assert_true(value boolean,msg text) returns void language plpgsql as $$
+begin if value is distinct from true then raise exception 'FAILED: %',msg; end if; end $$;
+do $$
+declare a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); outsider uuid:=gen_random_uuid(); p uuid; wid uuid; payload jsonb; shot uuid; code text; d int; when_taken timestamptz; susp uuid; passed boolean; oldstage int; z text; boundary timestamptz;
+begin
+ insert into auth.users(id) values(a),(b),(outsider);
+ perform public.raft_action(a,'profile',jsonb_build_object('name','Alex','zone','America/New_York'));
+ perform public.raft_action(b,'profile',jsonb_build_object('name','Sam','zone','Asia/Tokyo'));
+ perform public.raft_action(outsider,'profile','{"name":"Extra","zone":"UTC"}');
+ -- Pick a week containing the last two calendar days regardless of test date.
+ d:=(extract(dow from now() at time zone 'UTC')::int+4)%7;
+ payload:=public.raft_action(a,'create',jsonb_build_object('name','Pip','zone','UTC','rock',1,'goal',2,'dow',d));
+ p:=(payload->'pair'->>'id')::uuid;
+ perform pg_temp.assert_true(payload->'pair'->'state'->>'mood'='waiting','solo waiting');
+ update public.raft_pairs set created_at=now()-interval '4 days',last_fed=now()-interval '3 days' where id=p;
+ update raft.members set joined_at=now()-interval '4 days' where pair_id=p;
+ shot:=gen_random_uuid();
+ payload:=jsonb_build_object('id',shot,'zone','UTC','capturedAt',now()-interval '30 hours');
+ passed:=false;begin perform raft.count_checkin(a,p,payload);exception when raise_exception then passed:=true;end;
+ perform pg_temp.assert_true(passed,'unpaid logging blocked');
+ perform public.raft_billing(a,'annual',now()+interval '1 year',now());
+ perform raft.count_checkin(a,p,payload);perform raft.count_checkin(a,p,payload);
+ perform pg_temp.assert_true((select count(*)=1 from raft.checkins where pair_id=p),'retry idempotence');
+ perform pg_temp.assert_true((select late from raft.checkins where id=shot),'offline timestamp');
+ perform pg_temp.assert_true((raft.count_checkin(a,p,payload||jsonb_build_object('id',gen_random_uuid()))).counted=false,'extra photos');
+ code:=public.raft_action(a,'create-invite','{}')->>'code';
+ perform pg_temp.assert_true(public.raft_invite_preview(code)->>'pet'='Pip','invite preview');
+ payload:=public.raft_action(b,'accept-invite',jsonb_build_object('goal',3,'code',code));
+ perform pg_temp.assert_true((payload->'pair'->>'paid')::bool,'one plan covers both');
+ perform pg_temp.assert_true(public.raft_invite_preview(code) is null,'used invite hidden');
+ update raft.members set joined_at=now()-interval '4 days' where user_id=b;
+ perform raft.count_checkin(a,p,jsonb_build_object('id',gen_random_uuid(),'capturedAt',now(),'zone','UTC'));
+ perform pg_temp.assert_true((select waiting_for=b from public.raft_pairs where id=p),'wait for named partner');
+ for d in 0..2 loop
+ when_taken:=now()-make_interval(days=>d);
+ perform raft.count_checkin(b,p,jsonb_build_object('id',gen_random_uuid(),'capturedAt',when_taken,'zone','Asia/Tokyo'));
+ end loop;
+ perform pg_temp.assert_true((select together_weeks=1 and streak=1 and waiting_for is null from public.raft_pairs where id=p),'joint milestone exactly once');
+ perform pg_temp.assert_true((select count(*)=5 from raft.checkins where pair_id=p and counted),'correct lifetime tally');
+ perform public.raft_action(b,'nudge','{}');
+ passed:=false;begin perform public.raft_action(b,'nudge','{}');exception when raise_exception then passed:=true;end;
+ perform pg_temp.assert_true(passed,'nudge daily limit');
+ perform public.raft_action(a,'goal','{"goal":6}');
+ perform pg_temp.assert_true((select goal=2 and next_goal=6 from raft.members where user_id=a),'goal deferred');
+ perform public.raft_action(a,'calendar','{"zone":"Europe/Paris","dow":0}');
+ perform pg_temp.assert_true((select zone='UTC' and next_zone='Europe/Paris' from public.raft_pairs where id=p),'calendar deferred');
+ perform raft.count_checkin(a,p,jsonb_build_object('id',gen_random_uuid(),'capturedAt',now()-interval '2 hours','zone','UTC','catchup',true));
+ passed:=false;begin perform raft.count_checkin(a,p,jsonb_build_object('id',gen_random_uuid(),'capturedAt',now()-interval '1 hour','zone','UTC','catchup',true));exception when raise_exception then passed:=true;end;
+ perform pg_temp.assert_true(passed,'catch-up once per week');
+ passed:=false;begin perform public.raft_action(outsider,'photo',jsonb_build_object('id',shot));exception when raise_exception then passed:=true;end;
+ perform pg_temp.assert_true(passed,'unrelated person cannot read photo');
+ perform public.raft_action(b,'react',jsonb_build_object('id',shot,'emoji','👏','comment','Nicely done'));
+ perform public.raft_action(a,'delete-photo',jsonb_build_object('id',shot));
+ perform pg_temp.assert_true((select counted and photo_path is null from raft.checkins where id=shot),'delete preserves count');
+ payload:=public.raft_action(a,'request-pause','{"duration":2}');
+ susp:=(payload->'pair'->'pause'->>'id')::uuid;
+ perform public.raft_action(b,'respond-pause',jsonb_build_object('id',susp,'accept',true));
+ perform pg_temp.assert_true((select accepted_by=b from raft.pauses where id=susp),'partner approval');
+ perform pg_temp.assert_true(raft.stage(1)=1 and raft.stage(2)=2 and raft.stage(5)=3 and raft.stage(9)=4 and raft.stage(14)=5 and raft.stage(20)=6,'stage thresholds');
+ perform pg_temp.assert_true(raft.week_start('2026-03-09 03:59Z','America/New_York',1)='2026-03-02 05:00Z'::timestamptz and raft.week_start('2026-03-09 04:00Z','America/New_York',1)='2026-03-09 04:00Z'::timestamptz,'DST boundary');
+ perform pg_temp.assert_true(raft.week_start('2026-11-02 04:59Z','America/New_York',1)='2026-10-26 04:00Z'::timestamptz,'fall DST');
+ perform public.raft_action(b,'block','{}');
+ perform pg_temp.assert_true(not raft.paid(p) and (select status='resting' from public.raft_pairs where id=p),'unpair freezes game');
+ perform pg_temp.assert_true(jsonb_array_length(public.raft_action(a,'state','{}')->'archive')>0,'own photos archived');
+ passed:=false;begin perform public.raft_action(a,'photo',jsonb_build_object('id',(select id from raft.checkins where user_id=b limit 1)));exception when raise_exception then passed:=true;end;perform pg_temp.assert_true(passed,'past partner photos immediately private');
+ perform public.raft_action(a,'delete-account','{}');
+ perform pg_temp.assert_true(not exists(select from raft.users where id=a) and exists(select from raft.delete_users where id=a),'account deletion enters auth cleanup');
+end $$;
+rollback;
