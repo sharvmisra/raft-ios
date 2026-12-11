@@ -14,6 +14,52 @@ import UIKit
     var countBefore: Int
     var fishBefore: Int
   }
+  struct Stage: Codable, Identifiable {
+    let pair: String
+    let from, to: Int
+    var started = false
+    var seen: Date?
+    var closed = false
+    var unread = true
+    var id: String { pair + "#" + String(to) }
+  }
+  private(set) var stages: [String: Stage] = [:]
+  func registerStage(pair: String, from: Int, to: Int) {
+    let stage = Stage(pair: pair, from: from, to: to)
+    guard from < to, stages[stage.id] == nil else { return }
+    stages[stage.id] = stage
+    saveStages()
+  }
+  func latestStage(_ pair: String) -> Stage? {
+    stages.values.filter { $0.pair == pair }.max { $0.to < $1.to }
+  }
+  func startStage(_ id: String) {
+    stages[id]?.started = true
+    saveStages()
+  }
+  func seeStage(_ id: String) {
+    guard stages[id]?.seen == nil else { return }
+    stages[id]?.seen = now()
+    saveStages()
+  }
+  func closeStage(_ id: String) {
+    seeStage(id)
+    stages[id]?.closed = true
+    saveStages()
+  }
+  func readStage(_ id: String) {
+    stages[id]?.unread = false
+    saveStages()
+  }
+  #if DEBUG && targetEnvironment(simulator)
+    func resetPreview(_ id: String) {
+      stages.removeValue(forKey: id)
+      saveStages()
+    }
+  #endif
+  private func saveStages() {
+    defaults.set(try? JSONEncoder().encode(stages), forKey: "stageCelebrations.v1")
+  }
   private(set) var entries: [String: Entry]
   private let defaults: UserDefaults
   private let storage = "workoutCelebrations.v1"
@@ -27,6 +73,10 @@ import UIKit
     entries =
       defaults.data(forKey: storage).flatMap {
         try? JSONDecoder().decode([String: Entry].self, from: $0)
+      } ?? [:]
+    stages =
+      defaults.data(forKey: "stageCelebrations.v1").flatMap {
+        try? JSONDecoder().decode([String: Stage].self, from: $0)
       } ?? [:]
     prune()
   }

@@ -13,7 +13,7 @@ struct Cove: View {
   @State private var hunger: Double?
   @State private var catchMarks: [WaterMark] = []
   @State private var tide: String?
-  @State private var showingStage = false
+  var showingStage: Bool { store.stageMoment != nil }
   @State private var pull = 0.0
   @State private var holdTask: Task<Void, Never>?
   @State private var touchStart: Date?
@@ -36,8 +36,9 @@ struct Cove: View {
             OtterInWater(
               physics: physics, pair: p, species: store.species, user: store.user,
               serial: localSerial, event: localEvent, dip: dip, moodOverride: captureMood,
-              hungerOverride: hunger, aimOverride: aim
+              hungerOverride: hunger, rigStage: store.coveRigStage, aimOverride: aim
             )
+            .opacity(showingStage ? 0 : 1)
             .onChange(of: clock.date) { _, date in
               if !reduce && phase == .active { physics.tick(date) }
             }
@@ -50,8 +51,9 @@ struct Cove: View {
               }
             }.allowsHitTesting(false)
           }
-          if let photo = floating
-            ?? (pull > 0 ? p.photos.first(where: { $0.author != store.user }) : nil)
+          if !showingStage,
+            let photo = floating
+              ?? (pull > 0 ? p.photos.first(where: { $0.author != store.user }) : nil)
           {
             Button {
               floating = nil
@@ -62,23 +64,19 @@ struct Cove: View {
               x: s.width * 0.73,
               y: floating != nil ? s.height * 0.41 : s.height * 0.29 + (reduce ? 0 : pull))
           }
-          hud(p, s)
+          hud(p, s).opacity(showingStage ? 0 : 1)
+            .animation(.easeInOut(duration: 0.25), value: showingStage)
+            .allowsHitTesting(!showingStage).accessibilityHidden(showingStage)
           if let capture = store.activeCapture {
             FeedingFlight(capture: capture) { physics.transform(anchor: OtterAnchor.paws) }
           }
           WakeField(marks: catchMarks, time: physics.elapsed)
-          if let tide {
+          if !showingStage, let tide {
             TideMoment(kind: tide).id(store.eventSerial).frame(width: s.width * 0.85, height: 110)
               .position(physics.contact)
           }
-          if showingStage {
-            StageMoment(
-              pair: p,
-              openAlbum: {
-                showingStage = false
-                store.tab = .album
-              },
-              close: { showingStage = false })
+          if let stage = store.stageMoment {
+            StageMoment(pair: p, stage: stage, physics: physics).id(stage.id).zIndex(2)
           }
         }.contentShape(Rectangle()).coordinateSpace(name: "cove")
           .simultaneousGesture(gesture(s, p))
@@ -88,6 +86,7 @@ struct Cove: View {
           }
           .onAppear {
             store.coveVisible = true
+            store.presentStage()
             store.consumeCredits()
           }
           .onChange(of: reduce) { _, enabled in
@@ -96,6 +95,7 @@ struct Cove: View {
               clearCapture()
             }
           }
+          .onChange(of: store.sheet) { _, _ in store.presentStage() }
           .onDisappear {
             store.coveVisible = false
             store.interruptCaptures()
@@ -202,6 +202,9 @@ struct Cove: View {
   }
   func subline(_ p: Pair) -> String {
     if let until = store.extraSavedUntil, until > Date() { return "Saved to your feed" }
+    if let seen = store.currentPortrait?.seen, Date().timeIntervalSince(seen) < 86400 {
+      return "New portrait in the album"
+    }
     if p.state.mood == "paused" { return "Resting this week · streak frozen" }
     if let waiting = p.member(p.waitingFor) {
       return waiting.id == store.user
@@ -381,9 +384,6 @@ struct Cove: View {
     fire(store.event)
     switch store.event {
     case "eat": Tactile.sequence(false)
-    case "stageUp":
-      Tactile.sequence(true)
-      showingStage = true
     case "holdPaws", "joined":
       Tactile.success()
       tide = store.event

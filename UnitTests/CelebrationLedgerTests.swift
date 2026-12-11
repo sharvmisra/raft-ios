@@ -32,6 +32,27 @@ final class CelebrationLedgerTests: XCTestCase {
     ledger.prune()
     XCTAssertTrue(ledger.entries.isEmpty)
   }
+  func testUndismissedStageRestoresToFinalAndClosedStageStaysSeen() throws {
+    let suite = UUID().uuidString
+    let defaults = UserDefaults(suiteName: suite)!
+    defer { defaults.removePersistentDomain(forName: suite) }
+    var ledger = CelebrationLedger(defaults: defaults)
+    ledger.registerStage(pair: "p", from: 1, to: 2)
+    let stage = try XCTUnwrap(ledger.latestStage("p"))
+    XCTAssertFalse(stage.started)
+    ledger.startStage(stage.id)
+    ledger = CelebrationLedger(defaults: defaults)
+    XCTAssertTrue(try XCTUnwrap(ledger.latestStage("p")).started)
+    ledger.closeStage(stage.id)
+    ledger.readStage(stage.id)
+    ledger = CelebrationLedger(defaults: defaults)
+    ledger.registerStage(pair: "p", from: 1, to: 2)
+    let restored = try XCTUnwrap(ledger.latestStage("p"))
+    XCTAssertTrue(restored.closed)
+    XCTAssertNotNil(restored.seen)
+    XCTAssertFalse(restored.unread)
+    XCTAssertNil(ledger.latestStage("other pair"))
+  }
   @MainActor func testFishLocksToMovingTargetForFinalSixtyMilliseconds() {
     for i in 0...6 {
       let target = CGPoint(x: 150 + i, y: 370 - i)

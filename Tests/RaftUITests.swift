@@ -61,6 +61,28 @@ final class RaftUITests: XCTestCase {
     XCTAssertTrue(app.staticTexts["Pip’s portraits"].exists)
     press("Settings")
     XCTAssertTrue(app.staticTexts["Weekly goal"].exists || app.steppers.firstMatch.exists)
+    press("Preview stage-up")
+    Thread.sleep(forTimeInterval: 1.6)
+    let transition = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    transition.name = "Motion stage transition"
+    transition.lifetime = .keepAlways
+    add(transition)
+    let albumButton = app.buttons["See it in the album"]
+    let ready = XCTNSPredicateExpectation(
+      predicate: NSPredicate(format: "exists == true AND hittable == true AND enabled == true"),
+      object: albumButton)
+    XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 9), .completed)
+    XCTAssertTrue(app.staticTexts["Pup → Paddler"].exists)
+    let portrait = XCTAttachment(screenshot: app.screenshot())
+    portrait.name = "Motion stage portrait"
+    portrait.lifetime = .keepAlways
+    add(portrait)
+    press("See it in the album")
+    XCTAssertTrue(app.staticTexts["Paddler"].waitForExistence(timeout: 5))
+    let album = XCTAttachment(screenshot: app.screenshot())
+    album.name = "Motion album portrait"
+    album.lifetime = .keepAlways
+    add(album)
     app.terminate()
     app.launchArguments = []
     app.launch()

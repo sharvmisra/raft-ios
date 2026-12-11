@@ -46,6 +46,55 @@ final class Store {
   var creditSerial = 0
   var feedBounce = 0
   var extraSavedUntil: Date?
+  var stageMoment: CelebrationLedger.Stage?
+  var stageFinalRequested = false
+  var albumArrival: String?
+  #if DEBUG && targetEnvironment(simulator)
+    private var previewPair: String?
+    func previewStage() {
+      guard let pair else { return }
+      let key = "preview:" + pair.id
+      let to = min(species.stages.count, max(2, pair.stage + 1))
+      previewPair = pair.id
+      ledger.resetPreview(key + "#" + String(to))
+      ledger.registerStage(pair: key, from: to - 1, to: to)
+      tab = .cove
+      presentStage()
+    }
+  #endif
+  var currentPortrait: CelebrationLedger.Stage? {
+    guard let pair else { return nil }
+    #if DEBUG && targetEnvironment(simulator)
+      if previewPair == pair.id { return ledger.latestStage("preview:" + pair.id) }
+    #endif
+    return ledger.latestStage(pair.id)
+  }
+  var coveRigStage: Int? {
+    if let stage = currentPortrait {
+      if stage.seen == nil { return stage.from }
+      #if DEBUG && targetEnvironment(simulator)
+        if stage.pair.hasPrefix("preview:") { return stage.to }
+      #endif
+    }
+    return pair?.stage
+  }
+  func presentStage() {
+    guard activeScene, coveVisible, tab == .cove, sheet == nil, activeCapture == nil,
+      stageMoment == nil, let stage = currentPortrait, !stage.closed
+    else { return }
+    stageFinalRequested = stage.started
+    stageMoment = stage
+    ledger.startStage(stage.id)
+  }
+  func closeStage(album: Bool) {
+    guard let stageMoment else { return }
+    ledger.closeStage(stageMoment.id)
+    self.stageMoment = nil
+    if album {
+      albumArrival = stageMoment.id
+      tab = .album
+    }
+  }
   var coveVisible = false
   var holdsCredit: CelebrationLedger.Entry? {
     guard let user, let pair else { return nil }
@@ -82,6 +131,7 @@ final class Store {
     ledger.catchFish(id)
     activeCapture = nil
     consumeCredits()
+    if queuedCapture == nil { presentStage() }
     if let next = queuedCapture {
       nextCapture?.cancel()
       if interrupted {
@@ -218,6 +268,13 @@ final class Store {
   }
   func apply(_ data: Snapshot) {
     let old = pair
+    if let updated = data.pair, let old, old.id == updated.id, old.stage < updated.stage {
+      ledger.registerStage(pair: updated.id, from: old.stage, to: updated.stage)
+    }
+    if old?.id != data.pair?.id {
+      stageMoment = nil
+      albumArrival = nil
+    }
     snapshot = data
     let visible = Set((pair?.photos.map(\.id) ?? []) + archive.map(\.id))
     if let user { PhotoCache.prune(user: user, visible: visible) }
@@ -240,7 +297,7 @@ final class Store {
     if let pair {
       if let old, old.id == pair.id {
         if old.stage < pair.stage {
-          trigger("stageUp")
+          presentStage()
         } else if old.togetherWeeks < pair.togetherWeeks {
           trigger("holdPaws")
         } else if old.members.count < pair.members.count {
@@ -358,10 +415,13 @@ final class Store {
     activeScene = active
     heartbeat?.cancel()
     if !active {
+      if stageMoment != nil { stageFinalRequested = true }
       interruptCaptures()
       stream.stop()
       return
     }
+    presentStage()
+    consumeCredits()
     opened = Date()
     heartbeat = Task {
       while !Task.isCancelled {

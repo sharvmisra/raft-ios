@@ -23,3 +23,13 @@ The receipt and the visual catch are independent events. The App Group ledger re
 The last 60 ms of the flight sample the transformed paw position directly. A slow camera callback leaves a full readable polaroid sequence after the image is ready. Extra photos reserve the existing Feed tab as their destination. A permanent upload failure remains available for manual retry, while transient failures keep their existing retry schedule.
 
 The iPhone 16e build and ten tests passed. The simulator captures show the shutter transition, the dotted pending ring, and the paired Cove after a retry. The unit tests exercise a moving target throughout the final 60 ms and reopen the ledger before crediting.
+
+## Step 4 · Stage-up
+
+Stage history lives alongside the workout ledger under a separate App Group key. It keeps the old and new stage, whether presentation began, when the final layout appeared, dismissal, and Album unread state. A started but undismissed ceremony reopens at the final layout. A dismissed stage stays dismissed after the workout ledger expires.
+
+The existing two rigs and portrait families supply the art for the species’ five named stages. The compare row identifies both stages in words. Settings → Preview stage-up is available only in a debug simulator build. It uses a separate presentation record so a preview can be repeated without changing the pair’s server progress or suppressing a future earned stage. The haptic pattern starts at the dive; its strongest transient is scheduled 50 ms after the visual breach.
+
+The server can keep awarding numbered stages after Elder. For those portraits the row shows the actual stage numbers and the subtitle omits the denominator, avoiding “Stage 6 of 5” while preserving the server’s stage.
+
+The final iPhone 16e build and eleven tests passed. The stage action test waits until the reveal has actually enabled the controls, opens Album, and verifies Paddler appears first. Screenshots show the underwater transition, final compare row, and matching Album portrait.

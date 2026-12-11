@@ -152,6 +152,13 @@ struct PhotoAction: View {
   }
 }
 struct Album: View {
+  @Environment(\.accessibilityReduceMotion) var reduced
+  @State private var portraitScale = 1.0
+  func stages(_ p: Pair) -> [Int] {
+    let prior = [1] + p.weeks.reversed().compactMap(\.portrait)
+    guard let stage = store.currentPortrait, stage.seen != nil else { return prior }
+    return [stage.to] + prior.filter { $0 != stage.to }
+  }
   @Environment(Store.self) var store
   var body: some View {
     ScrollView {
@@ -161,14 +168,14 @@ struct Album: View {
           Text(p.name + "’s portraits").font(.title3.bold())
           ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 14) {
-              ForEach([1] + p.weeks.reversed().compactMap(\.portrait), id: \.self) { n in
+              ForEach(stages(p), id: \.self) { n in
                 VStack {
                   Image(portrait: store.species.asset(n, "happy")).resizable().scaledToFit().frame(
                     width: 130, height: 115
                   ).background(Color.sea.opacity(0.2))
                   Text(store.species.stage(n)).font(.caption.bold())
                 }.padding(8).background(Color.card).rotationEffect(.degrees(n % 2 == 0 ? 2 : -3))
-                  .padding(4)
+                  .padding(4).scaleEffect(n == store.currentPortrait?.to ? portraitScale : 1)
               }
             }
           }
@@ -197,6 +204,17 @@ struct Album: View {
         if !store.archive.isEmpty { Button("View my private archive") { store.sheet = .archive } }
       }.frame(maxWidth: .infinity, alignment: .leading).padding(20)
     }.background(Color.sand).foregroundStyle(Color.ink)
+      .task {
+        guard let stage = store.currentPortrait, stage.seen != nil else { return }
+        store.ledger.readStage(stage.id)
+        guard store.albumArrival == stage.id else { return }
+        store.albumArrival = nil
+        if !reduced {
+          portraitScale = 1.04
+          try? await Task.sleep(for: .milliseconds(16))
+          withAnimation(Motion.reward) { portraitScale = 1 }
+        }
+      }
   }
 }
 struct Preferences: View {
@@ -211,6 +229,9 @@ struct Preferences: View {
     NavigationStack {
       Form {
         if let p = store.pair {
+          #if DEBUG && targetEnvironment(simulator)
+            Section { Button("Preview stage-up") { store.previewStage() } }
+          #endif
           Section("Weekly goal") {
             Stepper("\(goal) workouts", value: $goal, in: 2...7)
             Button("Save for next week") {

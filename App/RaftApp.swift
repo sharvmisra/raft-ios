@@ -83,7 +83,10 @@ struct Root: View {
           if store.tab == .cove {
             ZStack(alignment: .bottom) {
               Cove(motion: motion).ignoresSafeArea()
-              tabBar
+              tabBar.opacity(store.stageMoment == nil ? 1 : 0)
+                .animation(.easeInOut(duration: 0.25), value: store.stageMoment?.id)
+                .allowsHitTesting(store.stageMoment == nil).accessibilityHidden(
+                  store.stageMoment != nil)
             }
           } else {
             VStack(spacing: 0) {
@@ -212,6 +215,14 @@ struct Root: View {
               .bounce, options: .nonRepeating,
               value: dest == .feed && !reduced ? store.feedBounce : 0
             ).font(.system(size: 19, weight: .semibold))
+              .overlay(alignment: .topTrailing) {
+                if dest == .album && store.currentPortrait?.seen != nil
+                  && store.currentPortrait?.unread == true
+                {
+                  Circle().fill(Color.coral).frame(width: 7, height: 7).offset(x: 5, y: -2)
+                    .accessibilityHidden(true)
+                }
+              }
             Text(dest.rawValue).font(.caption2.bold())
           }.frame(maxWidth: .infinity).padding(.vertical, 8).foregroundStyle(
             store.tab == dest ? Color.sea : Color.ink.opacity(0.58))

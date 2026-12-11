@@ -126,6 +126,11 @@ struct Ring: View {
 }
 enum Tactile {
   static var engine: CHHapticEngine?
+  static var stagePlayer: CHHapticPatternPlayer?
+  static func cancelStage() {
+    try? stagePlayer?.stop(atTime: 0)
+    stagePlayer = nil
+  }
   static func tick() { UIImpactFeedbackGenerator(style: .soft).impactOccurred() }
   static func catchImpact() {
     UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: 0.6)
@@ -150,11 +155,19 @@ enum Tactile {
         CHHapticEvent(
           eventType: .hapticTransient,
           parameters: [
-            .init(parameterID: .hapticIntensity, value: 0.25 + Float(index) * 0.10),
+            .init(
+              parameterID: .hapticIntensity,
+              value: stage
+                ? [0.25, 0.35, 0.45, 0.61, 1.0, 0.43][index] : 0.25 + Float(index) * 0.10),
             .init(parameterID: .hapticSharpness, value: 0.35),
           ], relativeTime: time)
       }
-      try engine?.makePlayer(with: CHHapticPattern(events: events, parameters: [])).start(atTime: 0)
+      let player = try engine?.makePlayer(with: CHHapticPattern(events: events, parameters: []))
+      if stage {
+        cancelStage()
+        stagePlayer = player
+      }
+      try player?.start(atTime: 0)
     } catch { tick() }
   }
 }
