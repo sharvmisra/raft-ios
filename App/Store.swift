@@ -107,7 +107,6 @@ final class Store {
   var pendingSegment: Bool {
     ledger.entries.values.contains {
       $0.user == user && $0.pair == pair?.id && $0.week == pair?.currentWeek?.id && $0.phase == .fed
-        && $0.receipt == nil
     }
   }
   var displayedCount: Int {
@@ -309,6 +308,19 @@ final class Store {
           recent.author != user
         {
           trigger("partnerArrived")
+        }
+      }
+      // A background URLSession can finish across process launches without its
+      // in-memory response body. Recover the receipt from the same server row
+      // only after the corresponding upload file has been retired.
+      let unconfirmed = pair.photos.filter { photo in
+        photo.author == user
+          && ledger.entries[photo.id].map { $0.pair == pair.id && $0.receipt == nil } == true
+      }
+      if !unconfirmed.isEmpty {
+        let queuedIDs = Set(queued().compactMap { checkinID($0.lastPathComponent) })
+        for photo in unconfirmed where !queuedIDs.contains(photo.id) {
+          ledger.receive(photo.id, counted: photo.counted)
         }
       }
       consumeCredits()

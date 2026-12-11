@@ -21,6 +21,7 @@ struct WaterMark: Identifiable {
   var drops = 0
   var apex = 0.04
   var dropDuration = 0.45
+  var fullRing = false
 }
 
 @Observable final class OtterPhysics {

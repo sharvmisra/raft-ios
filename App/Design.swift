@@ -41,8 +41,10 @@ extension Color {
   static let deep = Color(hex: 0x163d40)
 }
 enum Motion {
-  static let standard = Animation.spring(response: 0.40, dampingFraction: 0.75)
-  static let reward = Animation.spring(response: 0.50, dampingFraction: 0.60)
+  static let standardSpring = Spring(response: 0.40, dampingRatio: 0.75)
+  static let rewardSpring = Spring(response: 0.50, dampingRatio: 0.60)
+  static let standard = Animation.spring(standardSpring)
+  static let reward = Animation.spring(rewardSpring)
   static let snappy = Animation.spring(response: 0.30, dampingFraction: 0.90)
   static let settle = Animation.spring(response: 0.55, dampingFraction: 0.62)
   static let squash = Animation.spring(response: 0.28, dampingFraction: 0.55)
@@ -342,6 +344,7 @@ struct Companion: View {
   var rock: Int = 0
   @Environment(\.accessibilityReduceMotion) private var reduced
   @Environment(\.scenePhase) private var phase
+  @State private var stillReaction = false
   @StateObject private var model: RiveViewModel
   var guided = false, aim = 0.0, swim = 0.0
   init(
@@ -374,9 +377,23 @@ struct Companion: View {
         ).offset(x: 52, y: 32).opacity(0.36)
       }
       if reduced {
-        Image(portrait: species.asset(stage, mood == "resting" ? "sleepy" : mood)).resizable()
-          .scaledToFit()
-          .transition(.opacity)
+        let still = Image(portrait: species.asset(stage, mood == "resting" ? "sleepy" : mood))
+          .resizable()
+        still.scaledToFit()
+          .overlay {
+            if guided && abs(aim) > 0.02 {
+              GeometryReader { g in
+                let w = min(g.size.width, g.size.height * 420 / 400)
+                let h = w * 400 / 420
+                still.scaledToFit().offset(x: aim * 2.4 * w / 420).mask {
+                  Ellipse().frame(width: w * 0.25, height: h * 0.065).blur(radius: 1)
+                    .position(
+                      x: (g.size.width - w) / 2 + w * OtterAnchor.eyes.x,
+                      y: (g.size.height - h) / 2 + h * OtterAnchor.eyes.y)
+                }
+              }
+            }
+          }.id("\(mood)-\(stillReaction)").transition(.opacity)
       } else {
         model.view().allowsHitTesting(false)
       }
@@ -395,6 +412,9 @@ struct Companion: View {
       sync()
     }.onChange(of: hunger) { _, _ in sync() }
     .onChange(of: serial) { _, _ in
+      if reduced && event == "tap" {
+        withAnimation(.easeInOut(duration: 0.2)) { stillReaction.toggle() }
+      }
       if !reduced
         && ["eat", "catch", "tap", "partnerArrived", "holdPaws", "stageUp", "emerge", "crouch"]
           .contains(event)

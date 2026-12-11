@@ -152,7 +152,7 @@ struct CameraScreen: View {
           Spacer()
           Button {
             shutter = Date()
-            Tactile.tick()
+            if !reduced { Tactile.tick() }
             if SettingsKey.local {
               if let data = UIImage(named: "otter-1-happy")?.jpegData(compressionQuality: 0.9) {
                 finish(data, Date(), false)

@@ -44,6 +44,32 @@ final class OtterPhysicsTests: XCTestCase {
     }
     XCTAssertGreaterThan(emitted, 0)
   }
+  func testSustainedTiltEntersSoftWallAndHardImpactKeepsTailOnScreen() {
+    let world = OtterPhysics()
+    advance(world, 1)
+    advance(world, 2, roll: 15)
+    XCTAssertGreaterThan(world.p.x, 0.70)
+    print("15-degree position after 2 s:", world.p.x)
+    world.reset()
+    advance(world, 1)
+    var impacted = false
+    for _ in 0..<180 {
+      world.step(dt: 1 / 60, roll: 45, pitch: 0)
+      XCTAssertLessThanOrEqual(world.transform(anchor: OtterAnchor.tail).x, world.size.width)
+      if world.squashX <= 0.951 {
+        impacted = true
+        break
+      }
+    }
+    XCTAssertTrue(impacted)
+    var rebounded = false
+    for _ in 0..<80 {
+      world.step(dt: 1 / 60, roll: 0, pitch: 0)
+      rebounded = rebounded || world.squashX > 1.001
+    }
+    XCTAssertTrue(rebounded)
+    XCTAssertEqual(world.squashX, 1, accuracy: 0.001)
+  }
   func testHomeSpringAfterIdle() {
     let w = OtterPhysics()
     w.guide = CGPoint(x: 0.65, y: 0.575)

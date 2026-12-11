@@ -29,7 +29,8 @@ struct WakeField: View {
             * s.width / 2
           var arc = Path()
           for i in 0...50 {
-            let angle = mark.heading + .pi * (0.50 + Double(i) / 50)
+            let fraction = Double(i) / 50
+            let angle = mark.fullRing ? fraction * 2 * .pi : mark.heading + .pi * (0.50 + fraction)
             let r = radius * (1 + 0.015 * sin(angle * 5 + age))
             let pt = CGPoint(x: origin.x + cos(angle) * r, y: origin.y + sin(angle) * r * 0.22)
             if i == 0 { arc.move(to: pt) } else { arc.addLine(to: pt) }
@@ -57,6 +58,7 @@ struct OtterInWater: View {
   var bodyOffset = 0.0
   var waterRise = 0.0
   var hideUnderwater = false
+  var bodyHidden = false
   var aimOverride: Double?
   @Environment(\.accessibilityReduceMotion) var reduced
 
@@ -82,7 +84,7 @@ struct OtterInWater: View {
         .transformEffect(
           CGAffineTransform(a: 1, b: 0, c: shear / max(1, w * 0.45), d: 1, tx: 0, ty: 0)
         )
-        .opacity(hr < 6 || hr >= 21 ? 0.22 : 0.14)
+        .opacity(bodyHidden ? 0 : hr < 6 || hr >= 21 ? 0.22 : 0.14)
         .position(x: center.x, y: waterY + (waterY - center.y - bodyOffset) * 0.45)
         .mask(alignment: .topLeading) { Rectangle().offset(y: waterY) }
         .accessibilityHidden(true)
@@ -99,15 +101,17 @@ struct OtterInWater: View {
       )
       .id("\(pair.id)-\(stage)").frame(width: w, height: w)
       .scaleEffect(x: scale * physics.squashX, y: scale * physics.squashY)
-      .rotationEffect(angle).offset(x: physics.guide != nil ? physics.aim * 3 : 0)
+      .rotationEffect(angle)
       .position(x: center.x, y: center.y + dip + bodyOffset)
       .mask(alignment: .topLeading) {
         Rectangle().frame(height: hideUnderwater ? max(0, waterY) : physics.size.height)
-      }.accessibilityLabel(pair.name + ". " + pair.message(for: user))
+      }.opacity(bodyHidden ? 0 : 1).accessibilityLabel(pair.name + ". " + pair.message(for: user))
       Rectangle().fill(Color(hex: 0x5ea99f).opacity(0.55))
         .frame(width: 0.62 * w * scale, height: physics.size.height * 0.07)
         .position(x: point.x, y: waterY + physics.size.height * 0.035)
-        .mask { layer.position(x: center.x, y: center.y + dip + bodyOffset) }
+        .mask { layer.position(x: center.x, y: center.y + dip + bodyOffset) }.opacity(
+          bodyHidden ? 0 : 1
+        )
         .accessibilityHidden(true)
       Path { path in
         let half = w * scale * 0.23 * (physics.speed > 0.04 ? 1.15 : 1)

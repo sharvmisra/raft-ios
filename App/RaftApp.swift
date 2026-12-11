@@ -72,6 +72,7 @@ struct Root: View {
   @Environment(Store.self) var store
   @Environment(\.scenePhase) var phase
   @Environment(\.accessibilityReduceMotion) var reduced
+  @State private var feedIconScale = 1.0
   @Namespace var motion
   var body: some View {
     @Bindable var store = store
@@ -112,6 +113,12 @@ struct Root: View {
         ProgressView().padding(16).background(.regularMaterial, in: Capsule()).accessibilityLabel(
           "Working")
       }
+    }
+    .task(id: store.feedBounce) {
+      guard !reduced, store.feedBounce > 0 else { return }
+      withAnimation(Motion.reward) { feedIconScale = 1.14 }
+      do { try await Task.sleep(for: .milliseconds(140)) } catch { return }
+      withAnimation(Motion.reward) { feedIconScale = 1 }
     }
     .onReceive(NotificationCenter.default.publisher(for: QueuedAction.signal)) { _ in
       if let route = QueuedAction.take() {
@@ -211,9 +218,8 @@ struct Root: View {
           Tactile.tick()
         } label: {
           VStack(spacing: 3) {
-            Image(systemName: symbol(dest)).symbolEffect(
-              .bounce, options: .nonRepeating,
-              value: dest == .feed && !reduced ? store.feedBounce : 0
+            Image(systemName: symbol(dest)).scaleEffect(
+              dest == .feed && !reduced ? feedIconScale : 1
             ).font(.system(size: 19, weight: .semibold))
               .overlay(alignment: .topTrailing) {
                 if dest == .album && store.currentPortrait?.seen != nil
@@ -227,6 +233,9 @@ struct Root: View {
           }.frame(maxWidth: .infinity).padding(.vertical, 8).foregroundStyle(
             store.tab == dest ? Color.sea : Color.ink.opacity(0.58))
         }.accessibilityAddTraits(store.tab == dest ? .isSelected : [])
+          .accessibilityValue(
+            dest == .album && store.currentPortrait?.seen != nil
+              && store.currentPortrait?.unread == true ? "New portrait" : "")
       }
     }.padding(.horizontal, 8).background(Color.sand)
   }

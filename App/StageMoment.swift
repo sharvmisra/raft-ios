@@ -36,7 +36,9 @@ struct StageMoment: View {
               physics: physics, pair: pair, species: species, user: store.user,
               serial: serial, event: event, moodOverride: celebrating ? "celebrating" : "happy",
               rigStage: rigStage ?? stage.from, bodyOffset: breachOffset * s.height,
-              waterRise: swell, hideUnderwater: !ready && !jumping && t >= 0.85)
+              waterRise: swell, hideUnderwater: !ready && !jumping && t >= 0.85,
+              bodyHidden: !ready && !jumping && !reduced && (1.25..<2.05).contains(t)
+            )
             if !ready && !jumping && !reduced {
               WakeField(marks: marks, time: physics.elapsed)
               bubbles(t, s)
@@ -162,7 +164,9 @@ struct StageMoment: View {
         dropDuration: duration)
     ]
     for offset in [0.0, 0.16] {
-      marks.append(WaterMark(origin: physics.p, born: now + offset, heading: 0, width: 0.15...0.60))
+      marks.append(
+        WaterMark(
+          origin: physics.p, born: now + offset, heading: 0, width: 0.15...0.60, fullRing: true))
     }
   }
   private func fire(_ name: String) {

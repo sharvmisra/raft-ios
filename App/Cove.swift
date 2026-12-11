@@ -36,7 +36,8 @@ struct Cove: View {
             OtterInWater(
               physics: physics, pair: p, species: store.species, user: store.user,
               serial: localSerial, event: localEvent, dip: dip, moodOverride: captureMood,
-              hungerOverride: hunger, rigStage: store.coveRigStage, aimOverride: aim
+              hungerOverride: hunger ?? (store.pendingSegment ? 100 : nil),
+              rigStage: store.coveRigStage, aimOverride: aim
             )
             .opacity(showingStage ? 0 : 1)
             .onChange(of: clock.date) { _, date in
@@ -60,7 +61,7 @@ struct Cove: View {
             } label: {
               Polaroid(id: photo.id, title: store.partner?.name ?? "Partner")
                 .frame(width: 133, height: 158).rotationEffect(.degrees(-8))
-            }.position(
+            }.accessibilityLabel("Dismiss partner photo").position(
               x: s.width * 0.73,
               y: floating != nil ? s.height * 0.41 : s.height * 0.29 + (reduce ? 0 : pull))
           }
@@ -213,7 +214,7 @@ struct Cove: View {
     }
     if p.currentWeek?.together == true { return "Together Week · \(p.name) is proud of you both" }
     if p.weeks.dropFirst().first.map({ $0.closed && !$0.together && !$0.paused }) == true
-      && (store.member?.count ?? 0) == 0
+      && p.members.allSatisfy({ $0.count == 0 })
     {
       return "New week, fresh start"
     }
@@ -342,6 +343,7 @@ struct Cove: View {
         try await until(0.4)
       } else {
         try await until(0.45)
+        captureMood = "happy"
         aim = min(1, max(-1, (0.5 - physics.p.x) * 5))
         try await until(0.60)
         fire("partnerArrived")
@@ -356,7 +358,8 @@ struct Cove: View {
           Tactile.catchImpact()
           catchMarks = [
             WaterMark(
-              origin: physics.p, born: physics.elapsed, heading: 0, width: 0.1...0.3, life: 0.9),
+              origin: physics.p, born: physics.elapsed, heading: 0, width: 0.1...0.3, life: 0.9,
+              fullRing: true),
             WaterMark(
               origin: physics.p, born: physics.elapsed, heading: 0, life: 0.9, drops: 4, apex: 0.03),
           ]

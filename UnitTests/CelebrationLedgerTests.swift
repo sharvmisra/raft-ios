@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 
 @testable import Raft
@@ -52,6 +53,46 @@ final class CelebrationLedgerTests: XCTestCase {
     XCTAssertNotNil(restored.seen)
     XCTAssertFalse(restored.unread)
     XCTAssertNil(ledger.latestStage("other pair"))
+    let secondSuite = UUID().uuidString
+    let secondDevice = UserDefaults(suiteName: secondSuite)!
+    defer { secondDevice.removePersistentDomain(forName: secondSuite) }
+    let partnerLedger = CelebrationLedger(defaults: secondDevice)
+    partnerLedger.registerStage(pair: "p", from: 1, to: 2)
+    XCTAssertFalse(try XCTUnwrap(partnerLedger.latestStage("p")).started)
+    XCTAssertNil(try XCTUnwrap(partnerLedger.latestStage("p")).seen)
+  }
+  @MainActor func testReducedFeedingRendersOnlyAtPawsThenClears() throws {
+    let size = CGSize(width: 200, height: 200)
+    let paws = CGPoint(x: 68, y: 100)
+    let flight = FeedingFlight(
+      capture: CaptureMoment(id: "sample", photo: nil, started: Date(), extra: false)
+    ) { paws }
+    for time in [0.15, 0.30, 0.42] {
+      let renderer = ImageRenderer(
+        content: ZStack {
+          Color.black
+          flight.artwork(at: time, size: size, reduced: true)
+        }.frame(width: size.width, height: size.height).id(time))
+      renderer.isOpaque = true
+      let image = try XCTUnwrap(renderer.cgImage)
+      var pixels = [UInt8](repeating: 0, count: 200 * 200 * 4)
+      try pixels.withUnsafeMutableBytes { buffer in
+        let context = try XCTUnwrap(
+          CGContext(
+            data: buffer.baseAddress, width: 200, height: 200,
+            bitsPerComponent: 8, bytesPerRow: 800, space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.setBlendMode(.copy)
+        context.draw(image, in: CGRect(origin: .zero, size: size))
+        context.flush()
+      }
+      let visible = (0..<40000).filter {
+        pixels[$0 * 4] > 16 || pixels[$0 * 4 + 1] > 16 || pixels[$0 * 4 + 2] > 16
+      }
+      XCTAssertEqual(
+        visible.isEmpty, time >= 0.4, "At \(time) s: \(visible.count) colored pixels")
+      XCTAssertTrue(visible.allSatisfy { abs($0 % 200 - 68) <= 10 && abs($0 / 200 - 100) <= 10 })
+    }
   }
   @MainActor func testFishLocksToMovingTargetForFinalSixtyMilliseconds() {
     for i in 0...6 {
