@@ -2,6 +2,7 @@ import SwiftUI
 
 struct FeedingFlight: View {
   let capture: CaptureMoment
+  let headBounds: () -> CGRect
   let paws: () -> CGPoint
   @Environment(\.accessibilityReduceMotion) private var reduced
   static func progress(_ t: Double, _ start: Double, _ duration: Double) -> Double {
@@ -23,6 +24,30 @@ struct FeedingFlight: View {
       x: a * a * from.x + 2 * a * u * control.x + u * u * to.x,
       y: a * a * from.y + 2 * a * u * control.y + u * u * to.y)
   }
+  static func cardLayout(size s: CGSize, head: CGRect, lift: Double, extra: Double)
+    -> (center: CGPoint, width: CGFloat)
+  {
+    let liftedY = (0.24 - 0.04 * lift) * s.height
+    // A rotated card (including its borders and strip) fits within ±0.56 of its width.
+    let extent = 0.56
+    let gap = 4.0
+    let liftedWidth = min(
+      (0.56 - 0.34 * lift) * s.width, max(0, head.minY - gap - liftedY) / extent)
+    let u = max(0, min(1, extra))
+    let travelWidth = liftedWidth * (1 - u) + 0.06 * s.width * u
+    // Bank to the right before descending, then turn in toward the Feed tab below the head.
+    let bank = smooth(progress(u, 0, 0.30))
+    let descent = smooth(progress(u, 0.30, 0.42))
+    let arrival = smooth(progress(u, 0.72, 0.28))
+    let corridorWidth = max(0, s.width - head.maxX - 2 * gap) / (2 * extent)
+    let width = travelWidth + (min(travelWidth, corridorWidth) - travelWidth) * bank * (1 - arrival)
+    let lane = min(
+      s.width - gap - width * extent,
+      max(0.82 * s.width, head.maxX + gap + width * extent))
+    let x = s.width * 0.5 + bank * (lane - s.width * 0.5) + arrival * (s.width * 0.375 - lane)
+    return (CGPoint(x: x, y: liftedY + descent * (s.height * 0.95 - liftedY)), width)
+  }
+
   var body: some View {
     GeometryReader { geometry in
       TimelineView(.animation) { frame in
@@ -34,7 +59,7 @@ struct FeedingFlight: View {
   }
   @ViewBuilder func artwork(at t: Double, size s: CGSize, reduced: Bool) -> some View {
     let lift = Self.spring(Motion.rewardSpring, elapsed: t - 0.42, duration: 0.30)
-    let start = CGPoint(x: s.width * 0.50, y: s.height * 0.30)
+    let start = CGPoint(x: s.width * 0.50, y: s.height * 0.20)
     let target = paws()
     if reduced {
       if !capture.extra && t < 0.40 {
@@ -45,7 +70,8 @@ struct FeedingFlight: View {
       let extra =
         capture.extra
         ? Self.spring(Motion.standardSpring, elapsed: t - 0.72, duration: 0.45) : 0
-      let w = s.width * ((0.56 - 0.34 * lift) * (1 - extra) + 0.06 * extra)
+      let card = Self.cardLayout(size: s, head: headBounds(), lift: lift, extra: extra)
+      let w = card.width
       if t >= 0.12 && (!capture.extra || t < 1.17) {
         VStack(spacing: 0) {
           if let image = capture.photo {
@@ -59,9 +85,7 @@ struct FeedingFlight: View {
             .degrees(capture.extra ? 0 : 90 * pow(Self.progress(t, 0.72, 0.18), 2)),
             axis: (0, 1, 0)
           )
-          .position(
-            x: s.width * (0.50 - 0.125 * extra),
-            y: s.height * ((0.42 - 0.12 * lift) * (1 - extra) + 0.95 * extra))
+          .position(card.center)
       }
     } else if t < 1.56 {
       let pos = Self.flightPoint(from: start, to: target, height: s.height, t: t)

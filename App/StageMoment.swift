@@ -25,6 +25,7 @@ struct StageMoment: View {
   var body: some View {
     GeometryReader { g in
       let s = g.size
+      let layout = revealLayout(s)
       ZStack {
         TimelineView(.animation(paused: ready || reduced)) { clock in
           let t = clock.date.timeIntervalSince(start)
@@ -32,13 +33,17 @@ struct StageMoment: View {
             (1.0...2.2).contains(t) && !jumping && !ready && !reduced
             ? -0.02 * s.height * pow(sin((t - 1) * .pi / 1.2), 2) : 0
           ZStack {
-            OtterInWater(
-              physics: physics, pair: pair, species: species, user: store.user,
-              serial: serial, event: event, moodOverride: celebrating ? "celebrating" : "happy",
-              rigStage: rigStage ?? stage.from, bodyOffset: breachOffset * s.height,
-              waterRise: swell, hideUnderwater: !ready && !jumping && t >= 0.85,
-              bodyHidden: !ready && !jumping && !reduced && (1.25..<2.05).contains(t)
-            )
+            if !jumping && !reduced && !ready && t < 3.60 {
+              let sink = min(1, max(0, (t - 3.25) / 0.35))
+              OtterInWater(
+                physics: physics, pair: pair, species: species, user: store.user,
+                serial: serial, event: event, moodOverride: celebrating ? "celebrating" : "happy",
+                rigStage: rigStage ?? stage.from,
+                bodyOffset: breachOffset * s.height + sink * sink * physics.width * 0.85,
+                waterRise: swell, hideUnderwater: t >= 0.85,
+                bodyHidden: (1.25..<2.05).contains(t), surfaceStrength: 1 - sink
+              )
+            }
             if !ready && !jumping && !reduced {
               WakeField(marks: marks, time: physics.elapsed)
               bubbles(t, s)
@@ -53,15 +58,16 @@ struct StageMoment: View {
           )
           .opacity(reveal ? 1 : 0)
           .position(
-            x: s.width * 0.5, y: reveal || reduced || jumping ? s.height * 0.36 : physics.contact.y)
-        stageRow(s).position(x: s.width / 2, y: s.height * 0.585).modifier(
+            x: s.width * 0.5,
+            y: reveal || reduced || jumping ? layout.portraitY : physics.contact.y)
+        stageRow(s).fixedSize().position(x: s.width / 2, y: layout.rowY).modifier(
           StageArrival(shown: row, reduced: reduced || jumping))
         Text(pair.name + " is " + article + " " + species.stage(stage.to) + " now")
           .font(.system(size: 28, weight: .heavy, design: .rounded)).lineLimit(1)
           .minimumScaleFactor(0.65)
           .frame(width: s.width * 0.94).position(x: s.width / 2, y: s.height * 0.65)
           .modifier(StageArrival(shown: title, reduced: reduced || jumping))
-        Text("\(weeks) Together Weeks · " + stageNumber)
+        Text("\(pair.togetherWeeks) Together Weeks · " + stageNumber)
           .font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.foam.opacity(0.85))
           .position(x: s.width / 2, y: s.height * 0.69).modifier(
             StageArrival(shown: subtitle, reduced: reduced || jumping))
@@ -112,18 +118,29 @@ struct StageMoment: View {
   private var article: String {
     "aeiou".contains(species.stage(stage.to).lowercased().prefix(1)) ? "an" : "a"
   }
-  private var weeks: Int {
-    #if DEBUG && targetEnvironment(simulator)
-      if stage.pair.hasPrefix("preview:") { return max(pair.togetherWeeks, 2) }
-    #endif
-    return pair.togetherWeeks
+  private func revealLayout(_ s: CGSize) -> (rowY: CGFloat, portraitY: CGFloat) {
+    // Fit the padded comparison between the tilted print and the title on short phones.
+    let stillHeight = s.width * 0.14 * 400 / 420
+    let rowHalfHeight =
+      (stillHeight + UIFont.systemFont(ofSize: 15, weight: .semibold).lineHeight + 24) / 2
+    let titleHalfHeight = UIFont.systemFont(ofSize: 28, weight: .heavy).lineHeight / 2
+    let rowY = min(s.height * 0.585, s.height * 0.65 - titleHalfHeight - 6 - rowHalfHeight)
+    let printHeight =
+      s.width * 0.48 + 21 + UIFont.preferredFont(forTextStyle: .headline).lineHeight
+    let tilt: CGFloat = 5.0 * CGFloat.pi / 180
+    let printHalfHeight: CGFloat = (printHeight * cos(tilt) + s.width * 0.58 * sin(tilt)) / 2
+    let portraitY = min(s.height * 0.36, rowY - rowHalfHeight - 6 - printHalfHeight)
+    return (rowY, portraitY)
   }
+
   private func portrait(_ size: CGSize) -> some View {
     VStack(spacing: 0) {
       Image(portrait: species.asset(stage.to, "happy")).resizable().scaledToFit()
         .frame(width: size.width * 0.58 - 16, height: size.width * 0.48)
         .background(Color.sea.opacity(0.18))
-      Text(pair.name).font(.headline.bold()).foregroundStyle(Color.ink).padding(.top, 5)
+      Text(pair.name).font(.headline.bold()).foregroundStyle(Color.ink)
+        .lineLimit(1).minimumScaleFactor(0.65)
+        .frame(width: size.width * 0.58 - 16).padding(.top, 5)
     }.padding(8).background(Color.sand).shadow(color: Color.deep.opacity(0.30), radius: 6, y: 4)
   }
   private func stageRow(_ s: CGSize) -> some View {
@@ -132,15 +149,16 @@ struct StageMoment: View {
         ForEach([stage.from, stage.to], id: \.self) { index in
           if index == stage.to { Image(systemName: "arrow.right").font(.caption.bold()) }
           Image(portrait: species.asset(index, "happy")).resizable().scaledToFit()
-            .frame(width: s.width * 0.14, height: s.width * 0.10)
+            .frame(width: s.width * 0.14)
         }
       }
       Text(
         stage.to > species.stages.count
           ? "Stage \(stage.from) → Stage \(stage.to)"
           : species.stage(stage.from) + " → " + species.stage(stage.to)
-      ).font(.caption.bold())
-    }
+      ).font(.system(size: 15, weight: .semibold))
+    }.foregroundStyle(Color.ink).padding(12)
+      .background(Color.sand.opacity(0.92), in: RoundedRectangle(cornerRadius: 16))
   }
   private func bubbles(_ t: Double, _ s: CGSize) -> some View {
     Canvas { ctx, _ in
@@ -230,6 +248,7 @@ struct StageMoment: View {
       fire("holdPaws")
       celebrating = true
       try await beat(3.25)
+      fire("stageUp")
       withAnimation(Motion.reward) { reveal = true }
       try await beat(3.60)
       withAnimation(Motion.standard) { title = true }

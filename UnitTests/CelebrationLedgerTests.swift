@@ -65,7 +65,8 @@ final class CelebrationLedgerTests: XCTestCase {
     let size = CGSize(width: 200, height: 200)
     let paws = CGPoint(x: 68, y: 100)
     let flight = FeedingFlight(
-      capture: CaptureMoment(id: "sample", photo: nil, started: Date(), extra: false)
+      capture: CaptureMoment(id: "sample", photo: nil, started: Date(), extra: false),
+      headBounds: { .zero }
     ) { paws }
     for time in [0.15, 0.30, 0.42] {
       let renderer = ImageRenderer(
@@ -92,6 +93,39 @@ final class CelebrationLedgerTests: XCTestCase {
       XCTAssertEqual(
         visible.isEmpty, time >= 0.4, "At \(time) s: \(visible.count) colored pixels")
       XCTAssertTrue(visible.allSatisfy { abs($0 % 200 - 68) <= 10 && abs($0 / 200 - 100) <= 10 })
+    }
+  }
+  @MainActor func testPolaroidClearsDriftingHeadThroughLiftAndExtraPhoto() {
+    for size in [
+      CGSize(width: 375, height: 667), CGSize(width: 390, height: 844),
+      CGSize(width: 430, height: 932),
+    ] {
+      for roll in [-30.0, 0, 30] {
+        let world = OtterPhysics()
+        world.size = size
+        world.step(dt: 1 / 60, roll: 0, pitch: 0)
+        for _ in 0..<120 { world.step(dt: 1 / 60, roll: roll, pitch: -10) }
+        world.centerForMoment()
+        for frame in 0...144 {
+          let t = Double(frame) / 120
+          world.step(dt: 1 / 120, roll: roll, pitch: -10)
+          let head = world.feedingHeadBounds
+          let lift = FeedingFlight.spring(Motion.rewardSpring, elapsed: t - 0.42, duration: 0.30)
+          let extra = FeedingFlight.spring(Motion.standardSpring, elapsed: t - 0.72, duration: 0.45)
+          let card = FeedingFlight.cardLayout(size: size, head: head, lift: lift, extra: extra)
+          let box = CGRect(origin: card.center, size: .zero)
+            .insetBy(dx: -0.56 * card.width, dy: -0.56 * card.width)
+          XCTAssertFalse(box.intersects(head), "Card crossed the head at \(t) s, roll \(roll)")
+          if frame == 0 || frame == 87 || frame == 144 {
+            let expected =
+              frame == 0
+              ? CGPoint(x: 0.50, y: 0.24)
+              : frame == 87 ? CGPoint(x: 0.50, y: 0.20) : CGPoint(x: 0.375, y: 0.95)
+            XCTAssertEqual(card.center.x / size.width, expected.x, accuracy: 0.001)
+            XCTAssertEqual(card.center.y / size.height, expected.y, accuracy: 0.001)
+          }
+        }
+      }
     }
   }
   @MainActor func testFishLocksToMovingTargetForFinalSixtyMilliseconds() {

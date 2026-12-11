@@ -59,6 +59,7 @@ struct OtterInWater: View {
   var waterRise = 0.0
   var hideUnderwater = false
   var bodyHidden = false
+  var surfaceStrength = 1.0
   var aimOverride: Double?
   @Environment(\.accessibilityReduceMotion) var reduced
 
@@ -74,6 +75,8 @@ struct OtterInWater: View {
     let still = Image(portrait: species.asset(stage, mood == "resting" ? "sleepy" : mood))
     let angle = Angle.degrees(physics.lean)
     let hr = Calendar.current.component(.hour, from: Date())
+    let night = hr < 6 || hr >= 21
+    let water = Color(hex: night ? 0x3c7576 : 0x5ea99f)
     let motion = reduced ? 0 : physics.elapsed
     let shear = reduced ? 0 : 2 * sin(motion * 2 * .pi / 2.4)
     let layer = still.resizable().scaledToFit().frame(width: w, height: w)
@@ -84,14 +87,15 @@ struct OtterInWater: View {
         .transformEffect(
           CGAffineTransform(a: 1, b: 0, c: shear / max(1, w * 0.45), d: 1, tx: 0, ty: 0)
         )
-        .opacity(bodyHidden ? 0 : hr < 6 || hr >= 21 ? 0.22 : 0.14)
+        .blur(radius: 1.5)
+        .opacity(bodyHidden ? 0 : (night ? 0.16 : 0.10) * surfaceStrength)
         .position(x: center.x, y: waterY + (waterY - center.y - bodyOffset) * 0.45)
         .mask(alignment: .topLeading) { Rectangle().offset(y: waterY) }
         .accessibilityHidden(true)
       Ellipse().fill(Color.deep.opacity(0.18)).frame(
         width: 0.62 * w * scale, height: 0.05 * w * scale
       )
-      .blur(radius: 8).position(x: shadow.x, y: shadow.y + 4)
+      .blur(radius: 8).opacity(surfaceStrength).position(x: shadow.x, y: shadow.y + 4)
       WakeField(marks: physics.wakes, time: physics.elapsed)
       Companion(
         species: species, stage: stage, mood: mood, hunger: hungerOverride ?? pair.state.hunger,
@@ -103,24 +107,47 @@ struct OtterInWater: View {
       .scaleEffect(x: scale * physics.squashX, y: scale * physics.squashY)
       .rotationEffect(angle)
       .position(x: center.x, y: center.y + dip + bodyOffset)
+      .modifier(SubmergedTint(water: water, waterline: waterY, height: physics.size.height))
       .mask(alignment: .topLeading) {
-        Rectangle().frame(height: hideUnderwater ? max(0, waterY) : physics.size.height)
-      }.opacity(bodyHidden ? 0 : 1).accessibilityLabel(pair.name + ". " + pair.message(for: user))
-      Rectangle().fill(Color(hex: 0x5ea99f).opacity(0.55))
-        .frame(width: 0.62 * w * scale, height: physics.size.height * 0.07)
-        .position(x: point.x, y: waterY + physics.size.height * 0.035)
-        .mask { layer.position(x: center.x, y: center.y + dip + bodyOffset) }.opacity(
-          bodyHidden ? 0 : 1
-        )
-        .accessibilityHidden(true)
-      Path { path in
-        let half = w * scale * 0.23 * (physics.speed > 0.04 ? 1.15 : 1)
-        path.move(to: CGPoint(x: point.x - half, y: waterY))
-        path.addQuadCurve(
-          to: CGPoint(x: point.x + half, y: waterY),
-          control: CGPoint(x: point.x, y: waterY + 4 + sin(motion * 2 * .pi / 1.8)))
-      }.stroke(Color.foam.opacity(physics.speed > 0.04 ? 0.9 : 0.7), lineWidth: 2)
+        Rectangle().frame(
+          height: bodyHidden ? 0 : hideUnderwater ? max(0, waterY) : physics.size.height)
+      }.accessibilityLabel(pair.name + ". " + pair.message(for: user))
+      Canvas { context, _ in
+        // Torso edges at artboard y = 304, inset from the feet and tail.
+        let left = physics.transform(anchor: CGPoint(x: 0.38, y: OtterAnchor.contact.y)).x
+        let right = physics.transform(anchor: CGPoint(x: 0.68, y: OtterAnchor.contact.y)).x
+        let wobble: Double = sin(motion * 2 * Double.pi / 1.8)
+        let y: CGFloat = waterY + CGFloat(wobble)
+        var rim = Path()
+        rim.move(to: CGPoint(x: left, y: y - 1.5))
+        rim.addQuadCurve(
+          to: CGPoint(x: right, y: y - 1.5),
+          control: CGPoint(x: (left + right) / CGFloat(2), y: y + 5))
+        for span in [0.0...0.24, 0.30...0.66, 0.73...1.0] {
+          context.stroke(
+            rim.trimmedPath(from: span.lowerBound, to: span.upperBound),
+            with: .color(.foam.opacity(physics.speed > 0.04 ? 0.82 : 0.68)),
+            style: StrokeStyle(lineWidth: 2, lineCap: .round))
+        }
+      }.blur(radius: 0.35).opacity(surfaceStrength).accessibilityHidden(true)
       WakeField(marks: physics.splashes, time: physics.elapsed)
     }.frame(width: physics.size.width, height: physics.size.height).allowsHitTesting(false)
+  }
+}
+
+struct SubmergedTint: ViewModifier {
+  let water: Color
+  let waterline, height: CGFloat
+
+  func body(content: Content) -> some View {
+    let belowSurface = max(0, height - waterline)
+    content.overlay(alignment: .top) {
+      // Source-atop mixes pigment into the live silhouette and keeps its original alpha.
+      LinearGradient(
+        colors: [water.opacity(0.35), water.opacity(0.75)], startPoint: .top,
+        endPoint: UnitPoint(x: 0.5, y: 0.07 * height / max(1, belowSurface))
+      ).frame(height: belowSurface)
+        .offset(y: waterline).blendMode(.sourceAtop).accessibilityHidden(true)
+    }.compositingGroup()
   }
 }

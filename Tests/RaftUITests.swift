@@ -22,12 +22,14 @@ final class RaftUITests: XCTestCase {
       if button.exists { button.tap() }
     }
     press("Get started")
-    press("Continue")
-    press("Continue")
-    press("Continue")
-    press("Continue")
-    press("Continue")
-    press("Continue")
+    for _ in 0..<6 { press("Continue") }
+    let pet = "Clover"
+    let petField = app.textFields["Pup’s name"]
+    XCTAssertTrue(petField.exists)
+    petField.tap()
+    let existingName = try XCTUnwrap(petField.value as? String)
+    petField.typeText(
+      String(repeating: XCUIKeyboardKey.delete.rawValue, count: existingName.count) + pet + "\n")
     press("Continue")
     press("Continue")
     press("Maybe later")
@@ -46,6 +48,7 @@ final class RaftUITests: XCTestCase {
     press("Create invitation")
     press("Continue to the cove")
     press("Open the cove")
+    XCTAssertTrue(app.staticTexts[pet].waitForExistence(timeout: 5))
     press("Snap a workout")
     press("Take workout photo")
     let flight = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
@@ -68,7 +71,7 @@ final class RaftUITests: XCTestCase {
     press("Feed")
     XCTAssertTrue(app.staticTexts["Extra photo"].waitForExistence(timeout: 10))
     press("Album")
-    XCTAssertTrue(app.staticTexts["Pip’s portraits"].exists)
+    XCTAssertTrue(app.staticTexts[pet + "’s portraits"].exists)
     press("Settings")
     XCTAssertTrue(app.staticTexts["Weekly goal"].exists || app.steppers.firstMatch.exists)
     press("Preview stage-up")
@@ -83,12 +86,16 @@ final class RaftUITests: XCTestCase {
       object: albumButton)
     XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 9), .completed)
     XCTAssertTrue(app.staticTexts["Pup → Paddler"].exists)
+    XCTAssertTrue(app.staticTexts[pet + " is a Paddler now"].exists)
+    XCTAssertTrue(app.staticTexts[pet].exists)
+    XCTAssertTrue(app.staticTexts["0 Together Weeks · Stage 2 of 5"].exists)
     let portrait = XCTAttachment(screenshot: app.screenshot())
     portrait.name = "Motion stage portrait"
     portrait.lifetime = .keepAlways
     add(portrait)
     press("See it in the album")
     XCTAssertTrue(app.staticTexts["Paddler"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.staticTexts[pet + "’s portraits"].exists)
     let album = XCTAttachment(screenshot: app.screenshot())
     album.name = "Motion album portrait"
     album.lifetime = .keepAlways

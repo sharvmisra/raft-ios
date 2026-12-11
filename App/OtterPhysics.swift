@@ -66,6 +66,17 @@ struct WaterMark: Identifiable {
       y: contact.y + x * sin(angle) + y * cos(angle))
   }
 
+  // Includes both stage silhouettes, the Float bob and the feeding Look pose.
+  var feedingHeadBounds: CGRect {
+    var bounds = CGRect.null
+    for x in [0.18, 0.68] {
+      for y in [0.12, 0.57] {
+        bounds = bounds.union(CGRect(origin: transform(anchor: CGPoint(x: x, y: y)), size: .zero))
+      }
+    }
+    return bounds
+  }
+
   func running(_ active: Bool) {
     previousTick = nil
     if active {
@@ -134,8 +145,8 @@ struct WaterMark: Identifiable {
     // Damping the guide spring as well as the water keeps release overshoot below 2%.
     if let guide { ax += 6 * (guide.x - p.x) - 2.6 * v.x }
     if idle >= 12 {
-      ax += 1.2 * (Layout.rest.x - p.x)
-      ay += 1.2 * (Layout.rest.y - p.y)
+      ax += 1.2 * (Layout.rest.x - p.x) - 0.4 * v.x
+      ay += 1.2 * (Layout.rest.y - p.y) - 0.4 * v.y
     }
     if centering > 0 {
       centering -= dt

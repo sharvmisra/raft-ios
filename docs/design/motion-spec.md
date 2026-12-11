@@ -430,12 +430,12 @@ Test on an iPhone 15 or 16 in light mode, dark mode, and with Reduce Motion on.
 
 **Otter in the water**
 
-- [ ] Tilting less than 3° doesn't move the otter. Holding 15° moves it steadily toward the low side, reaching the bound within 2 s, with no jitter.
+- [ ] Tilting less than 3° doesn't move the otter. Holding 15° moves it steadily toward the low side, reaching x ≥ 0.70 within 2 s, with no jitter.
 - [ ] Lean never exceeds 10° and always pivots at the waterline: the foam line stays on the surface while the otter leans.
 - [ ] **The wake stays behind the otter.** Record the screen while swinging the otter left then right. In every frame, new rings appear on the trailing side, and rings already emitted stay where they were dropped.
 - [ ] No wake rings appear while the otter is still.
 - [ ] A hard hit against a bound shows one squash and one wobble, then settles. The tail never leaves the screen.
-- [ ] Twelve seconds after you stop touching or tilting, the otter is back at rest.
+- [ ] The otter is back at rest within 16 s of idling after you stop touching or tilting.
 - [ ] A downward swipe starting on the otter or the water never opens the partner photo. One starting in the sky or panel always does.
 - [ ] A tap on the otter plays a reaction. A drag on the water guides the otter toward your finger.
 

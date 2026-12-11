@@ -54,7 +54,7 @@ final class Store {
     func previewStage() {
       guard let pair else { return }
       let key = "preview:" + pair.id
-      let to = min(species.stages.count, max(2, pair.stage + 1))
+      let to = pair.stage + 1
       previewPair = pair.id
       ledger.resetPreview(key + "#" + String(to))
       ledger.registerStage(pair: key, from: to - 1, to: to)

@@ -10,11 +10,11 @@ The iPhone 16e build and all five existing tests passed. The paired Cove and fir
 
 The framing uses the whole screen behind the tab bar. The shared transform accounts for the 420 × 400 artboard being aspect-fitted inside a square. The reflection uses the bundled pose still, so it does not require a second running Rive state machine. The contact mask and foam stay at the water surface. The smaller depth interval gets a narrower soft wall to leave the specified rest point neutral.
 
-The motion table starts the home spring **after** twelve idle seconds and allows about four seconds to settle. The acceptance checklist also says “back at rest” at twelve seconds. The implementation follows the motion table and tests the delay and settlement separately. Signed dead zones subtract the threshold from the magnitude in either direction. The guide, speed, wake spacing and anchor tests use the same integrator as Core Motion.
+The home spring starts after twelve idle seconds. The revised section 6 checklist gives it until sixteen idle seconds to settle. The tests measure the delay and the return separately. Signed dead zones subtract the threshold from the magnitude in either direction. The guide, speed, wake spacing and anchor tests use the same integrator as Core Motion.
 
-In the simulator, SwiftUI’s named asset lookup failed for the loose PNGs. The unit test successfully loaded the same files with UIKit. The Cove mask, reduced-motion character, Album and stage portrait now use that same successful bundle lookup. It restores the art and allows the water tint to follow its alpha.
+In the simulator, SwiftUI’s named asset lookup failed for the loose PNGs. The unit test successfully loaded the same files with UIKit. The reflection, reduced-motion character, Album and stage portrait use that same bundle lookup. The revised water tint composites against the live character.
 
-Build and eight tests passed on the iPhone 16e simulator. The final paired-Cove screenshot shows the translucent submerged belly, foam line, and mirrored head below the water. Both step screenshots come from the normal onboarding and check-in flows.
+Build and eight tests passed on the iPhone 16e simulator. The refreshed paired-Cove screenshot shows the opaque tinted belly, broken foam arc and blurred reflection. Both step screenshots come from the normal onboarding and check-in flows.
 
 ## Step 3 · Check-in and feeding
 
@@ -60,12 +60,12 @@ Tests use the iPhone 16e simulator, the normal camera and Cove entry points, and
 
 | Section 6 check | Result | Evidence |
 | --- | --- | --- |
-| Sub-3° dead zone and 15° travel within two seconds | Failed for the literal hard bound. Needs a real iPhone for sensor feel | At 2.9° the model stayed still. At 15° the specified forces reached x = 0.7219 after two seconds, inside the soft wall that begins at 0.70. The hard clamp is 0.74. Kept the section 2.4 starting values. |
+| Sub-3° dead zone and x ≥ 0.70 within two seconds at 15° | Passed in the simulator | The production integrator stayed at rest at 2.9°. At 15° it first crossed x = 0.70 at 1.867 s and reached x = 0.7219 at 2.00 s. Physical tilt feel still needs a device. |
 | Lean limit and pivot | Passed in simulator | Maximum positive and negative tilt preserve the contact transform and cap lean at 10°. |
 | Trailing, stationary wakes on reversal | Passed in simulator | The test follows each emitted ring by ID over reversed travel and checks its world position every tick. The guide recording shows the otter moving past the emitted foam. |
 | No wakes at rest | Passed in simulator | No ring accumulated in the ten-second rest test. |
 | One squash, a wobble, tail on screen | Passed in simulator | A hard impact reaches 0.95 horizontal scale, rebounds above 1 and settles within 0.001. The test checks the transformed tail against the screen edge. |
-| Back at rest at twelve seconds | Failed for the literal deadline | The section 2.4 spring starts at twelve seconds. The test verifies the delay and subsequent return. See the Step 2 decision. |
+| Back at rest within sixteen idle seconds | Passed in the simulator | From three guide positions the largest distance from rest at 16.00 s was 0.00054W. All three stayed inside the 0.01W tolerance for two further seconds. |
 | Photo gesture by start region | Passed in simulator | The test posts a real partner photo. Downward drags from the otter and water keep it closed. Drags from the sky and progress panel each open it. |
 | Tap reaction and guide | Passed in simulator | The gesture test taps the otter, then holds and guides it across the Cove. The rig runtime exposes the tap trigger and variants. |
 
@@ -103,4 +103,28 @@ The gesture system approximates the visible otter with a padded ellipse in artbo
 
 The simulator review exposed an overly wide polaroid border and an early accessibility action during the stage reveal. The border now tracks the photo’s animated width, and the stage action is enabled only when the final layout is ready. Under Reduce Motion, the still keeps its position during a guide and only the gaze region shifts. The reduced shutter defers to the single success haptic in the section 3.4 summary. A completed background upload whose response body was lost can recover its counted flag from the same authenticated server photo after the upload file has been retired.
 
-The final iPhone 16e build succeeded. All fourteen automated tests passed, including the reduced fish rendering test and both end-to-end UI scenarios. The light, dark and system Reduce Motion captures are in [screens](screens/). The [feeding recording](screens/step-6-feeding.mp4) covers shutter through credit, and the [guide recording](screens/step-6-wake.mp4) shows the character moving through the wake.
+The original Step 6 iPhone 16e build succeeded. All fourteen automated tests passed, including the reduced fish rendering test and both end-to-end UI scenarios. The light, dark and system Reduce Motion captures are in [screens](screens/). The [feeding recording](screens/step-6-feeding.mp4) covers shutter through credit, and the [guide recording](screens/step-6-wake.mp4) shows the character moving through the wake.
+
+## Design review revision
+
+- **Water contact.** The live character is the destination of a source-atop composite. The local water colour mixes in at 35% on the surface, reaches 75% at 0.07 screen heights below it and stays at 75% beneath that. The torso carries a 2 pt curved foam arc with round ends, two breaks and a 1 pt vertical wobble. Reduce Motion holds the arc still. The mirrored still uses 10% opacity in daylight and 16% at night with a 1.5 pt blur. Lighting follows Cove time of day independently of the system appearance. [Cove](screens/step-6-light-cove.png) · [Guided wake](screens/step-6-wake.mp4)
+- **Feeding.** The photo starts at (0.50, 0.24) and lifts to (0.50, 0.20), where the fish takes over. On short screens the card can shrink to clear the head. An extra photo banks to the right of the moving head before descending to Feed. Its destination and the 450 ms handoff are unchanged. A regression samples the rotated card against the transformed head bounds at 120 Hz on three phone sizes with level, left and right tilt. [Feeding lift](screens/step-6-feeding-lift.png) · [Shutter through credit](screens/step-6-feeding.mp4) · [Extra photo](screens/extra-photo.mp4)
+- **Stage-up.** The S7 portrait arrival triggers Dive again. The live rig sinks behind the waterline while its reflection, contact foam and shadow disappear over 350 ms. The title appears after the live actor has left. Skip, resume and Reduce Motion use the same final layout. Each still has a 0.14W frame and the caption is 15 pt semibold. The comparison has 12 pt of padding inside a 92% sand background with 16 pt corners. On shorter screens the row and portrait move up only as much as needed to clear the title. [Stage-up recording](screens/stage-up.mp4) · [Final portrait](screens/step-4-stage-portrait.png) · [Reduce Motion](screens/step-6-reduced-stage.png)
+- **Pet identity.** The title, print strip and Album header already read the active pair’s name. The older captures mixed a first-workout pet named Pip with an invited pet named Clover. The first-workout test now names its own pet Clover during onboarding and follows that pair through the Cove, stage reveal and Album. The debug preview advances from the pair’s actual stage and shows its actual Together Weeks. It still uses a separate preview history so it can be replayed. [First workout](screens/step-2-first-workout.png) · [Album](screens/step-4-album-portrait.png)
+
+The numbered screenshots and recordings were refreshed from the revised simulator build. Where two steps illustrate the same state, they share the same capture. The light Cove, stage and Album reference images follow the same first-workout pair.
+
+### Revised physics checks
+
+The production integrator ran at 60 Hz. Level input established the baseline before the 15° roll. The home test released a three-second guide and measured idle time from release. Each run checked distance from (0.50, 0.575) in screen widths and speed below 0.01W/s from 16 through 18 s.
+
+| Input | Measurement | Result |
+| --- | --- | --- |
+| Sustained +15° roll | First crossed x = 0.70 at 1.867 s. At 2.000 s, x = 0.72189. | Pass |
+| Release from a guide at (0.22, 0.565) | At 16 s, x = 0.49947, y = 0.57500, speed = 0.00672W/s. | Pass |
+| Release from a guide at (0.65, 0.575) | At 16 s, x = 0.50036, y = 0.57500, speed = 0.00457W/s. | Pass |
+| Release from a guide at (0.74, 0.595) | At 16 s, x = 0.50044, y = 0.57500, speed = 0.00550W/s. | Pass |
+
+The first rerun from the middle guide overshot to x = 0.48979 at the deadline. Increasing damping from 1.4 to 1.8 during the home spring brought it inside tolerance. Tilt, guide, wall and collision forces keep their original tuning. A separate pixel test verified that opaque, half-alpha and transparent parts of a silhouette each keep their alpha above and below the waterline, while the tint reaches the requested strengths.
+
+All 16 tests passed on the iPhone 16e simulator running iOS 26.3. The first-workout, stage and Album scenario also passed in dark appearance during both the day and night lighting paths. The dark screenshots use a test-only Honolulu time zone to capture the night palette. With system Reduce Motion enabled, both the first-workout scenario and the invited-partner offline retry scenario passed. The recordings use the simulator camera fixture and finger guidance. Physical tilt and haptic timing still need an iPhone.

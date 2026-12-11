@@ -69,7 +69,9 @@ struct Cove: View {
             .animation(.easeInOut(duration: 0.25), value: showingStage)
             .allowsHitTesting(!showingStage).accessibilityHidden(showingStage)
           if let capture = store.activeCapture {
-            FeedingFlight(capture: capture) { physics.transform(anchor: OtterAnchor.paws) }
+            FeedingFlight(capture: capture, headBounds: { physics.feedingHeadBounds }) {
+              physics.transform(anchor: OtterAnchor.paws)
+            }
           }
           WakeField(marks: catchMarks, time: physics.elapsed)
           if !showingStage, let tide {
