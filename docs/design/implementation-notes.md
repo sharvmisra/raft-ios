@@ -128,3 +128,9 @@ The production integrator ran at 60 Hz. Level input established the baseline bef
 The first rerun from the middle guide overshot to x = 0.48979 at the deadline. Increasing damping from 1.4 to 1.8 during the home spring brought it inside tolerance. Tilt, guide, wall and collision forces keep their original tuning. A separate pixel test verified that opaque, half-alpha and transparent parts of a silhouette each keep their alpha above and below the waterline, while the tint reaches the requested strengths.
 
 All 16 tests passed on the iPhone 16e simulator running iOS 26.3. The first-workout, stage and Album scenario also passed in dark appearance during both the day and night lighting paths. The dark screenshots use a test-only Honolulu time zone to capture the night palette. With system Reduce Motion enabled, both the first-workout scenario and the invited-partner offline retry scenario passed. The recordings use the simulator camera fixture and finger guidance. Physical tilt and haptic timing still need an iPhone.
+
+## Animator backlog
+
+Waiting rock: a stone that breaks the surface with foam around it, and a climb-up onto it for mode 1.
+
+Both rigs retain the Perch artwork and the Perched costume. In the Cove, mode 1 uses the Waiting pose and partner gaze with the Waiting afloat costume. The reflection and Reduce Motion use a still exported from that same costume. [Daylight](screens/step-6-light-cove.png) · [Night](screens/step-6-dark-cove.png) · [Reduce Motion](screens/step-6-reduced-cove.png)

@@ -346,11 +346,11 @@ struct Companion: View {
   @Environment(\.scenePhase) private var phase
   @State private var stillReaction = false
   @StateObject private var model: RiveViewModel
-  var guided = false, aim = 0.0, swim = 0.0
+  var inWater = false, aim = 0.0, swim = 0.0
   init(
     species: Species = Species.load(), stage: Int = 1, mood: String = "happy", hunger: Double = 100,
     serial: Int = 0, event: String = "", side: Double = 1, coat: Int = 0, rock: Int = 0,
-    guided: Bool = false, aim: Double = 0, swim: Double = 0
+    inWater: Bool = false, aim: Double = 0, swim: Double = 0
   ) {
     self.species = species
     self.stage = stage
@@ -360,7 +360,7 @@ struct Companion: View {
     self.event = event
     self.side = side
     self.coat = coat
-    self.guided = guided
+    self.inWater = inWater
     self.aim = aim
     self.swim = swim
     self.rock = rock
@@ -369,23 +369,31 @@ struct Companion: View {
         fileName: "\(species.assetPrefix)-\(min(stage,2))", stateMachineName: "Companion",
         loadCdn: false))
   }
+  var still: Image {
+    let pose: String
+    switch mood {
+    case "waiting" where inWater: pose = "waiting-afloat"
+    case "resting": pose = "sleepy"
+    default: pose = mood
+    }
+    return Image(portrait: species.asset(stage, pose))
+  }
   var body: some View {
     ZStack {
-      if mood == "celebrating" && !guided {
+      if mood == "celebrating" && !inWater {
         Image(portrait: species.asset(stage, "happy")).resizable().scaledToFit().scaleEffect(
           x: -0.76, y: 0.76
         ).offset(x: 52, y: 32).opacity(0.36)
       }
       if reduced {
-        let still = Image(portrait: species.asset(stage, mood == "resting" ? "sleepy" : mood))
-          .resizable()
-        still.scaledToFit()
+        let pose = still.resizable()
+        pose.scaledToFit()
           .overlay {
-            if guided && abs(aim) > 0.02 {
+            if inWater && abs(aim) > 0.02 {
               GeometryReader { g in
                 let w = min(g.size.width, g.size.height * 420 / 400)
                 let h = w * 400 / 420
-                still.scaledToFit().offset(x: aim * 2.4 * w / 420).mask {
+                pose.scaledToFit().offset(x: aim * 2.4 * w / 420).mask {
                   Ellipse().frame(width: w * 0.25, height: h * 0.065).blur(radius: 1)
                     .position(
                       x: (g.size.width - w) / 2 + w * OtterAnchor.eyes.x,
@@ -399,7 +407,7 @@ struct Companion: View {
       }
     }
     .onTapGesture {
-      guard !guided else { return }
+      guard !inWater else { return }
       if !reduced {
         model.setInput("tapVariant", value: Double(Int.random(in: 0..<4)))
         model.triggerInput("tap")
@@ -411,6 +419,7 @@ struct Companion: View {
     .onAppear { sync() }.onChange(of: reduced) { _, _ in sync() }.onChange(of: mood) { _, _ in
       sync()
     }.onChange(of: hunger) { _, _ in sync() }
+    .onChange(of: inWater) { _, _ in sync() }
     .onChange(of: serial) { _, _ in
       if reduced && event == "tap" {
         withAnimation(.easeInOut(duration: 0.2)) { stillReaction.toggle() }
@@ -435,6 +444,7 @@ struct Companion: View {
     }.accessibilityElement(children: .ignore).accessibilityLabel("\(species.stage(stage)), \(mood)")
   }
   func sync() {
+    model.setInput("inWater", value: inWater ? 1.0 : 0.0)
     model.setInput("hunger", value: hunger)
     model.setInput(
       "mode",

@@ -165,7 +165,9 @@ class Rig:
         restful = ["Eyelids","Kelp","Scarf","Perch"]
         def costume(*visible): return {part:opacity(int(part in visible)) for part in restful}
         layer("Costume",[
-            ("Awake",costume(),[("mode",0,0)]),("Perched",costume("Perch"),[("mode",0,1)]),
+            ("Awake",costume(),[("mode",0,0)]),
+            ("Perched",costume("Perch"),[("mode",0,1),("inWater",0,0)]),
+            ("Waiting afloat",costume(),[("mode",0,1),("inWater",0,1)]),
             ("Award",costume(),[("mode",0,2)]),("Wrapped",costume("Eyelids","Kelp"),[("mode",0,3)]),
             ("Scarf nap",costume("Eyelids","Scarf"),[("mode",0,4)])])
         for value in (-1, 0, 1):
@@ -177,7 +179,7 @@ class Rig:
         layer("Keepsake",[("Rock "+str(i),{"SeaGlass":opacity(int(i==1)),"Moonstone":opacity(int(i==2))},[("rock",0,i)]) for i in (0,1,2)])
         layer("Whiskers",[("Warm",{"Silver":opacity(0)},[("coat",0,0)]),("Silver",{"Silver":opacity(1)},[("coat",5,0)])])
         self.obj("StateMachine",name="Companion")
-        inputs=["hunger","mode","waitingSide","coat","eat","tap","partnerArrived","holdPaws","stageUp","tapVariant","aim","rock","idleBeat","idleVariant","catch","emerge","swim","crouch"]
+        inputs=["hunger","mode","waitingSide","coat","eat","tap","partnerArrived","holdPaws","stageUp","tapVariant","aim","rock","idleBeat","idleVariant","catch","emerge","swim","crouch","inWater"]
         for name in inputs:
             if name in ("eat","tap","partnerArrived","holdPaws","stageUp","idleBeat","catch","emerge","crouch"): self.obj("StateMachineTrigger",name=name)
             else: self.obj("StateMachineNumber",name=name,value=100 if name=="hunger" else 0)

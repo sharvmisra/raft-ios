@@ -72,14 +72,19 @@ struct OtterInWater: View {
     let scale = physics.depthScale
     let waterY = point.y + waterRise
     let shadow = physics.point(physics.shadow)
-    let still = Image(portrait: species.asset(stage, mood == "resting" ? "sleepy" : mood))
+    let companion = Companion(
+      species: species, stage: stage, mood: mood, hunger: hungerOverride ?? pair.state.hunger,
+      serial: serial, event: event, side: pair.waitingFor == user ? -1 : 1,
+      coat: pair.coat, rock: pair.rock, inWater: true, aim: aimOverride ?? physics.aim,
+      swim: min(1, physics.speed / 0.39)
+    )
     let angle = Angle.degrees(physics.lean)
     let hr = Calendar.current.component(.hour, from: Date())
     let night = hr < 6 || hr >= 21
     let water = Color(hex: night ? 0x3c7576 : 0x5ea99f)
     let motion = reduced ? 0 : physics.elapsed
     let shear = reduced ? 0 : 2 * sin(motion * 2 * .pi / 2.4)
-    let layer = still.resizable().scaledToFit().frame(width: w, height: w)
+    let layer = companion.still.resizable().scaledToFit().frame(width: w, height: w)
       .scaleEffect(x: scale * physics.squashX, y: scale * physics.squashY)
       .rotationEffect(angle)
     ZStack(alignment: .topLeading) {
@@ -97,21 +102,16 @@ struct OtterInWater: View {
       )
       .blur(radius: 12).opacity(surfaceStrength).position(x: shadow.x, y: shadow.y + 4)
       WakeField(marks: physics.wakes, time: physics.elapsed)
-      Companion(
-        species: species, stage: stage, mood: mood, hunger: hungerOverride ?? pair.state.hunger,
-        serial: serial, event: event, side: pair.waitingFor == user ? -1 : 1,
-        coat: pair.coat, rock: pair.rock, guided: true, aim: aimOverride ?? physics.aim,
-        swim: min(1, physics.speed / 0.39)
-      )
-      .id("\(pair.id)-\(stage)").frame(width: w, height: w)
-      .scaleEffect(x: scale * physics.squashX, y: scale * physics.squashY)
-      .rotationEffect(angle)
-      .position(x: center.x, y: center.y + dip + bodyOffset)
-      .modifier(SubmergedTint(water: water, waterline: waterY, height: physics.size.height))
-      .mask(alignment: .topLeading) {
-        Rectangle().frame(
-          height: bodyHidden ? 0 : hideUnderwater ? max(0, waterY) : physics.size.height)
-      }.accessibilityLabel(pair.name + ". " + pair.message(for: user))
+      companion
+        .id("\(pair.id)-\(stage)").frame(width: w, height: w)
+        .scaleEffect(x: scale * physics.squashX, y: scale * physics.squashY)
+        .rotationEffect(angle)
+        .position(x: center.x, y: center.y + dip + bodyOffset)
+        .modifier(SubmergedTint(water: water, waterline: waterY, height: physics.size.height))
+        .mask(alignment: .topLeading) {
+          Rectangle().frame(
+            height: bodyHidden ? 0 : hideUnderwater ? max(0, waterY) : physics.size.height)
+        }.accessibilityLabel(pair.name + ". " + pair.message(for: user))
       Canvas { context, _ in
         // Torso edges at artboard y = 304, inset from the feet and tail.
         let left = physics.transform(anchor: CGPoint(x: 0.38, y: OtterAnchor.contact.y)).x

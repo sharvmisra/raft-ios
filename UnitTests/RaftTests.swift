@@ -58,10 +58,36 @@ final class RaftTests: XCTestCase {
         XCTAssertNotNil(machine.getTrigger(name), name)
       }
       for name in [
-        "aim", "swim", "mode", "hunger", "waitingSide", "coat", "tapVariant", "rock", "idleVariant",
+        "aim", "swim", "inWater", "mode", "hunger", "waitingSide", "coat", "tapVariant", "rock", "idleVariant",
       ] {
         XCTAssertNotNil(machine.getNumber(name), name)
       }
+    }
+  }
+  @MainActor func testWaitingCostumeFollowsWaterWhilePoseAndGazeStayInModeOne() throws {
+    for stage in 1...2 {
+      let model = try RiveModel(fileName: "otter-" + String(stage), loadCdn: false)
+      try model.setArtboard()
+      try model.setStateMachine("Companion")
+      let machine = try XCTUnwrap(model.stateMachine)
+      func advance() -> Set<String> {
+        var entered = Set<String>()
+        for _ in 0..<20 {
+          _ = machine.advance(by: 1.0 / 60)
+          entered.formUnion(machine.stateChanges())
+        }
+        return entered
+      }
+      machine.getNumber("inWater").setValue(1)
+      machine.getNumber("mode").setValue(1)
+      machine.getNumber("waitingSide").setValue(-1)
+      let afloat = advance()
+      XCTAssertTrue(afloat.isSuperset(of: ["Waiting", "Waiting afloat", "Left"]))
+      XCTAssertFalse(afloat.contains("Perched"))
+      machine.getNumber("waitingSide").setValue(1)
+      XCTAssertTrue(advance().contains("Right"))
+      machine.getNumber("inWater").setValue(0)
+      XCTAssertTrue(advance().contains("Perched"))
     }
   }
   func testCharacterAssetsForEveryMVPState() {
@@ -70,6 +96,7 @@ final class RaftTests: XCTestCase {
       XCTAssertNotNil(
         Bundle.main.url(
           forResource: species.assetPrefix + "-" + String(stage), withExtension: "riv"))
+      XCTAssertNotNil(UIImage(named: species.asset(stage, "waiting-afloat")))
       for mood in ["happy", "peckish", "hungry", "waiting", "celebrating", "sleepy", "paused"] {
         for ink in [false, true] {
           XCTAssertNotNil(UIImage(named: species.asset(stage, mood, silhouette: ink)))
