@@ -113,7 +113,7 @@ struct Cove: View {
         }.simultaneousGesture(
           DragGesture(minimumDistance: 38).onEnded { v in
             if v.translation.height > 45 {
-              withAnimation { floating = p.photos.first { $0.author != store.user } }
+              withAnimation(reduce ? Motion.fade : Motion.reward) { floating = p.photos.first { $0.author != store.user } }
             }
           }
         )
@@ -156,7 +156,7 @@ struct Cove: View {
       tide = store.event
     case "partnerArrived":
       Tactile.tick()
-      withAnimation { floating = p.photos.first { $0.author != store.user } }
+      withAnimation(reduce ? Motion.fade : Motion.reward) { floating = p.photos.first { $0.author != store.user } }
     case "rollover":
       Tactile.tick()
       tide = store.event

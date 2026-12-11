@@ -26,13 +26,33 @@ extension Color {
   static let coral = adaptive(0xffab8e, 0xfba88c)
   static let card = adaptive(0xffffff, 0x345157)
   static let kelp = adaptive(0x32634b, 0x9ad3a6)
+  static let partnerRing = Color(hex: 0xd87558)
   static let foam = Color(hex: 0xfff7e6)
   static let deep = Color(hex: 0x163d40)
 }
+enum Motion {
+  static let standard = Animation.spring(response: 0.40, dampingFraction: 0.75)
+  static let reward = Animation.spring(response: 0.50, dampingFraction: 0.60)
+  static let snappy = Animation.spring(response: 0.30, dampingFraction: 0.90)
+  static let settle = Animation.spring(response: 0.55, dampingFraction: 0.62)
+  static let squash = Animation.spring(response: 0.28, dampingFraction: 0.55)
+  static let fade = Animation.easeOut(duration: 0.20)
+}
+
+enum Layout {
+  static let rest = CGPoint(x: 0.50, y: 0.575)
+  static let otterWidth = 0.68
+  static let headerY = 0.068
+  static let panel = CGRect(x: 0.05, y: 0.12, width: 0.90, height: 0.10)
+  static let nameY = 0.745, sublineY = 0.785, pendingY = 0.812
+  static let camera = CGRect(x: 0.05, y: 0.825, width: 0.90, height: 0.065)
+}
+
 struct Squish: ButtonStyle {
+  @Environment(\.accessibilityReduceMotion) private var reduced
   func makeBody(configuration: Configuration) -> some View {
-    configuration.label.scaleEffect(configuration.isPressed ? 0.94 : 1).animation(
-      .spring(response: 0.3, dampingFraction: 0.72), value: configuration.isPressed)
+    configuration.label.scaleEffect(configuration.isPressed && !reduced ? 0.94 : 1).animation(
+      reduced ? Motion.fade : Motion.standard, value: configuration.isPressed)
   }
 }
 struct MainButton: View {
@@ -71,7 +91,7 @@ struct Ring: View {
     ZStack {
       Circle().stroke(Color.ink.opacity(0.12), lineWidth: 4)
       Circle().trim(from: 0, to: min(1, Double(value) / Double(max(1, goal)))).stroke(
-        partner ? Color(hex: 0xd87558) : Color.sea,
+        partner ? Color.partnerRing : Color.sea,
         style: StrokeStyle(lineWidth: 4, lineCap: .round)
       ).rotationEffect(.degrees(-90))
       if let initials {
@@ -272,7 +292,7 @@ struct Companion: View {
             height: max(-2, min(2, v.translation.height / 10)))
         }
       }.onEnded { _ in
-        withAnimation(.spring) { look = .zero }
+        withAnimation(Motion.standard) { look = .zero }
         model.setInput("aim", value: 0.0)
         if !reduced {
           model.setInput("tapVariant", value: Double(Int.random(in: 0..<4)))

@@ -41,7 +41,7 @@ struct StageMoment: View {
       try? await Task.sleep(for: .milliseconds(80))
       withAnimation(.easeIn(duration: reduced ? 0.2 : 0.65)) { risen = true }
       try? await Task.sleep(for: .milliseconds(reduced ? 200 : 720))
-      withAnimation(.spring(response: 0.5, dampingFraction: 0.65)) { reveal = true }
+      withAnimation(reduced ? Motion.fade : Motion.reward) { reveal = true }
     }
   }
 }
